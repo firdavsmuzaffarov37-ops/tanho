@@ -14,6 +14,7 @@ export default defineConfig({
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
           'recharts-vendor': ['recharts'],
           'icons-vendor': ['lucide-react'],
+          'supabase-vendor': ['@supabase/supabase-js'],
         },
       },
     },

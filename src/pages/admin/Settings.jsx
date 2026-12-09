@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import {
   Building2,
+  Cloud,
+  Database,
   Lock,
   Moon,
   Palette,
-  RotateCcw,
+  RefreshCw,
   Save,
   Sun,
   User,
@@ -12,14 +14,21 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useRestaurant } from '../../context/RestaurantContext';
-import { ConfirmDialog } from '../../components/Modal';
 import LanguageSwitcher from '../../components/LanguageSwitcher';
-import aureliaIcon from '../../assets/aurelia-icon.png';
+import { AURELIA_LOGO } from '../../assets/logo';
 
 export default function Settings() {
   const { t } = useLanguage();
   const { user, updateProfile, updatePassword } = useAuth();
-  const { settings, updateSettings, showToast, resetDemoData } = useRestaurant();
+  const {
+    settings,
+    updateSettings,
+    showToast,
+    supabaseStatus,
+    supabaseError,
+    refreshFromSupabase,
+    syncLocalToSupabase,
+  } = useRestaurant();
 
   const [restaurantForm, setRestaurantForm] = useState({
     restaurantName: settings.restaurantName || 'Aurelia Bistro & Kitchen',
@@ -45,20 +54,19 @@ export default function Settings() {
     confirmPassword: '',
   });
   const [passwordError, setPasswordError] = useState('');
-  const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
 
   const handleSaveRestaurant = (e) => {
     e.preventDefault();
     updateSettings(restaurantForm);
   };
 
-  const handleSaveProfile = (e) => {
+  const handleSaveProfile = async (e) => {
     e.preventDefault();
-    updateProfile(profileForm);
+    await updateProfile(profileForm);
     showToast('Admin profile updated');
   };
 
-  const handleSavePassword = (e) => {
+  const handleSavePassword = async (e) => {
     e.preventDefault();
     setPasswordError('');
     if (!passwordForm.currentPassword || !passwordForm.newPassword) {
@@ -74,7 +82,7 @@ export default function Settings() {
       return;
     }
     try {
-      updatePassword({
+      await updatePassword({
         currentPassword: passwordForm.currentPassword,
         newPassword: passwordForm.newPassword,
       });
@@ -111,8 +119,8 @@ export default function Settings() {
 
           <div className="hidden sm:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-ivory-100 dark:bg-white/5">
             <img
-              src={aureliaIcon}
-              alt="Aurelia logo"
+              src={AURELIA_LOGO}
+              alt="Aurelia"
               className="w-9 h-9 rounded-xl object-cover shadow-sm"
             />
             <span className="font-display font-bold text-sm">{restaurantForm.restaurantName}</span>
@@ -336,6 +344,64 @@ export default function Settings() {
         </form>
       </div>
 
+      {/* Supabase Cloud Connection Card */}
+      <div className="card-surface p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div className="flex items-start gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 flex items-center justify-center shrink-0">
+            <Database className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-base font-bold text-charcoal-900 dark:text-ivory-50">
+                Supabase PostgreSQL &amp; Auth
+              </h2>
+              <span
+                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                  supabaseStatus === 'connected'
+                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
+                    : supabaseStatus === 'connecting'
+                    ? 'bg-lavender-100 text-lavender-700'
+                    : 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
+                }`}
+              >
+                {supabaseStatus === 'connected'
+                  ? 'Ulangan (Live)'
+                  : supabaseStatus === 'connecting'
+                  ? 'Ulanmoqda...'
+                  : supabaseStatus === 'needs_schema'
+                  ? 'SQL jadval kutilmoqda'
+                  : 'Local rejim'}
+              </span>
+            </div>
+            <p className="text-xs text-charcoal-500 mt-1">
+              {supabaseStatus === 'connected'
+                ? 'Barcha menyu, buyurtmalar, stollar va mijozlar Supabase bazasi bilan sinxronlanmoqda.'
+                : 'Supabase loyihasi ulangan. Jadvallarni yaratish uchun supabase/schema.sql faylini SQL Editor’da ishga tushiring.'}
+            </p>
+            {supabaseError && supabaseStatus !== 'connected' && (
+              <p className="text-[11px] text-amber-700 dark:text-amber-300 mt-1 font-medium">
+                {supabaseError}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={refreshFromSupabase}
+            className="btn-secondary text-xs"
+          >
+            <RefreshCw className="w-4 h-4" />
+            Tekshirish
+          </button>
+          <button type="button" onClick={syncLocalToSupabase} className="btn-gold text-xs">
+            <Cloud className="w-4 h-4" />
+            Supabase’ga sinxronlash
+          </button>
+        </div>
+      </div>
+
       {/* Theme, Language & Demo Data Settings */}
       <div className="card-surface p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="flex items-start gap-3.5">
@@ -378,25 +444,8 @@ export default function Settings() {
             <Moon className="w-4 h-4" />
             {t('settingsPage.charcoalDark')}
           </button>
-          <button
-            type="button"
-            onClick={() => setResetConfirmOpen(true)}
-            className="btn-secondary text-xs text-rose-600 border-rose-200 hover:bg-rose-50"
-          >
-            <RotateCcw className="w-4 h-4" />
-            {t('settingsPage.resetDemoData')}
-          </button>
         </div>
       </div>
-
-      <ConfirmDialog
-        isOpen={resetConfirmOpen}
-        onClose={() => setResetConfirmOpen(false)}
-        onConfirm={resetDemoData}
-        title={t('settingsPage.resetConfirmTitle')}
-        message={t('settingsPage.resetConfirmMsg')}
-        confirmLabel={t('settingsPage.restoreDefaults')}
-      />
     </div>
   );
 }

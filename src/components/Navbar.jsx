@@ -18,7 +18,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useRestaurant } from '../context/RestaurantContext';
 import LanguageSwitcher from './LanguageSwitcher';
-import aureliaIcon from '../assets/aurelia-icon.png';
+import { AURELIA_LOGO } from '../assets/logo';
 
 export default function Navbar({ onOpenMobileMenu }) {
   const { user, logout } = useAuth();
@@ -65,24 +65,24 @@ export default function Navbar({ onOpenMobileMenu }) {
   return (
     <header
       ref={navRef}
-      className="sticky top-0 z-30 h-20 bg-white/90 dark:bg-[#191715]/90 backdrop-blur-md border-b border-ivory-300/80 dark:border-white/10 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3"
+      className="sticky top-0 z-30 h-20 bg-white/95 dark:bg-[#191715]/95 backdrop-blur-md border-b border-ivory-300/80 dark:border-white/10 px-4 sm:px-6 flex items-center justify-between gap-3"
     >
-      {/* Left: Mobile hamburger + Brand + Branch selector */}
-      <div className="flex items-center gap-3 min-w-0">
+      {/* Left: Mobile hamburger + Brand + Branch selector + Search */}
+      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
         <button
           type="button"
           onClick={onOpenMobileMenu}
-          className="lg:hidden p-2.5 rounded-2xl bg-ivory-100 dark:bg-white/5 text-charcoal-700 dark:text-ivory-100 hover:bg-ivory-200"
+          className="lg:hidden w-11 h-11 flex items-center justify-center rounded-2xl bg-ivory-100 dark:bg-white/5 text-charcoal-700 dark:text-ivory-100 hover:bg-ivory-200 shrink-0"
           aria-label="Open menu"
         >
           <Menu className="w-5 h-5" />
         </button>
 
         {/* Mobile mini logo */}
-        <div className="flex lg:hidden items-center gap-2">
+        <div className="flex lg:hidden items-center gap-2 shrink-0">
           <img
-            src={aureliaIcon}
-            alt="Aurelia logo"
+            src={AURELIA_LOGO}
+            alt="Aurelia"
             className="w-9 h-9 rounded-xl object-cover shadow-sm"
           />
           <span className="font-display font-bold text-charcoal-900 dark:text-ivory-50 hidden sm:inline">
@@ -91,7 +91,7 @@ export default function Navbar({ onOpenMobileMenu }) {
         </div>
 
         {/* Branch selector */}
-        <div className="relative hidden md:block">
+        <div className="relative hidden md:block shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -99,20 +99,20 @@ export default function Navbar({ onOpenMobileMenu }) {
               setNotifOpen(false);
               setProfileOpen(false);
             }}
-            className="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-ivory-100/90 hover:bg-ivory-200/80 dark:bg-white/5 dark:hover:bg-white/10 border border-ivory-300/80 dark:border-white/10 transition-colors"
+            className="h-11 flex items-center gap-2.5 px-3 rounded-2xl bg-ivory-100/90 hover:bg-ivory-200/80 dark:bg-white/5 dark:hover:bg-white/10 border border-ivory-300/80 dark:border-white/10 transition-colors"
           >
-            <div className="w-7 h-7 rounded-xl bg-lavender-100 dark:bg-lavender-500/20 text-lavender-600 dark:text-lavender-300 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-xl bg-lavender-100 dark:bg-lavender-500/20 text-lavender-600 dark:text-lavender-300 flex items-center justify-center shrink-0">
               <Building2 className="w-4 h-4" />
             </div>
-            <div className="text-left">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-charcoal-500 dark:text-ivory-300/60 leading-none">
+            <div className="text-left min-w-0">
+              <p className="text-[9px] font-bold uppercase tracking-wider text-charcoal-500 dark:text-ivory-300/60 leading-none">
                 {t('nav.activeBranch')}
               </p>
-              <p className="text-xs font-bold text-charcoal-900 dark:text-ivory-100 mt-0.5 max-w-[165px] truncate">
+              <p className="text-xs font-bold text-charcoal-900 dark:text-ivory-100 mt-0.5 max-w-[130px] xl:max-w-[155px] 2xl:max-w-[200px] truncate leading-tight">
                 {tBranch(activeBranch).name}
               </p>
             </div>
-            <ChevronDown className="w-4 h-4 text-charcoal-500" />
+            <ChevronDown className="w-4 h-4 text-charcoal-500 shrink-0" />
           </button>
 
           {branchOpen && (
@@ -151,28 +151,28 @@ export default function Navbar({ onOpenMobileMenu }) {
         </div>
 
         {/* Search Bar */}
-        <div className="relative hidden sm:block w-52 xl:w-80">
+        <div className="relative hidden sm:block flex-1 min-w-[150px] max-w-[260px] 2xl:max-w-[340px]">
           <Search className="w-4 h-4 text-charcoal-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={globalSearch}
             onChange={(e) => setGlobalSearch(e.target.value)}
             placeholder={t('nav.searchPlaceholder')}
-            className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-ivory-100/90 dark:bg-white/5 border border-ivory-300/70 dark:border-white/10 text-sm text-charcoal-900 dark:text-ivory-100 placeholder:text-charcoal-500/70 focus:outline-none focus:bg-white dark:focus:bg-[#24211E] focus:border-gold-400 focus:ring-4 focus:ring-gold-400/15 transition-all"
+            className="w-full h-11 pl-10 pr-3.5 rounded-2xl bg-ivory-100/90 dark:bg-white/5 border border-ivory-300/70 dark:border-white/10 text-xs sm:text-sm text-charcoal-900 dark:text-ivory-100 placeholder:text-charcoal-500/70 focus:outline-none focus:bg-white dark:focus:bg-[#24211E] focus:border-gold-400 focus:ring-4 focus:ring-gold-400/15 transition-all"
           />
         </div>
       </div>
 
       {/* Right actions: Language, Create New Order, Theme, Notifications, Profile */}
-      <div className="flex items-center gap-2 sm:gap-2.5">
+      <div className="flex items-center gap-2 shrink-0">
         <LanguageSwitcher />
 
         <button
           type="button"
           onClick={() => setIsQuickOrderOpen(true)}
-          className="btn-gold text-xs sm:text-sm px-3.5 sm:px-4 py-2.5"
+          className="btn-gold h-11 text-xs sm:text-sm px-3.5 sm:px-4 py-0 whitespace-nowrap shrink-0"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4 shrink-0" />
           <span className="hidden sm:inline">{t('nav.createNewOrder')}</span>
           <span className="sm:hidden">{t('nav.orderShort')}</span>
         </button>
@@ -181,7 +181,7 @@ export default function Navbar({ onOpenMobileMenu }) {
           type="button"
           onClick={toggleTheme}
           title="Toggle color theme"
-          className="p-2.5 rounded-2xl bg-ivory-100 hover:bg-ivory-200 dark:bg-white/5 dark:hover:bg-white/10 text-charcoal-700 dark:text-gold-300 border border-ivory-300/60 dark:border-white/10 transition-colors"
+          className="w-11 h-11 flex items-center justify-center rounded-2xl bg-ivory-100 hover:bg-ivory-200 dark:bg-white/5 dark:hover:bg-white/10 text-charcoal-700 dark:text-gold-300 border border-ivory-300/60 dark:border-white/10 transition-colors shrink-0"
         >
           {settings.theme === 'dark' ? (
             <Sun className="w-[18px] h-[18px]" />
@@ -191,7 +191,7 @@ export default function Navbar({ onOpenMobileMenu }) {
         </button>
 
         {/* Notifications */}
-        <div className="relative">
+        <div className="relative shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -199,7 +199,7 @@ export default function Navbar({ onOpenMobileMenu }) {
               setBranchOpen(false);
               setProfileOpen(false);
             }}
-            className="relative p-2.5 rounded-2xl bg-lavender-50 hover:bg-lavender-100 dark:bg-lavender-500/15 text-lavender-600 dark:text-lavender-300 border border-lavender-200/70 dark:border-lavender-500/20 transition-colors"
+            className="relative w-11 h-11 flex items-center justify-center rounded-2xl bg-lavender-50 hover:bg-lavender-100 dark:bg-lavender-500/15 text-lavender-600 dark:text-lavender-300 border border-lavender-200/70 dark:border-lavender-500/20 transition-colors"
             aria-label="Notifications"
           >
             <Bell className="w-[18px] h-[18px]" />
@@ -263,7 +263,7 @@ export default function Navbar({ onOpenMobileMenu }) {
         </div>
 
         {/* Admin Profile Pill inspired by Reference Image 2 */}
-        <div className="relative">
+        <div className="relative shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -271,15 +271,15 @@ export default function Navbar({ onOpenMobileMenu }) {
               setNotifOpen(false);
               setBranchOpen(false);
             }}
-            className="flex items-center gap-2.5 pl-3 pr-2 py-1.5 rounded-full bg-gradient-to-r from-lavender-600 to-indigo-600 text-white shadow-sm hover:opacity-95 transition-opacity"
+            className="h-11 flex items-center gap-2.5 pl-3.5 pr-1.5 rounded-full bg-gradient-to-r from-lavender-600 to-indigo-600 text-white shadow-sm hover:opacity-95 transition-opacity whitespace-nowrap shrink-0"
           >
-            <span className="hidden xl:inline text-xs font-semibold pl-1">
+            <span className="hidden xl:inline text-xs font-semibold whitespace-nowrap max-w-[125px] truncate">
               {t('nav.hello')}, {user?.fullName?.split(' ')[0] || 'Admin'}
             </span>
             <img
               src={user?.avatar}
               alt={user?.fullName}
-              className="w-8 h-8 rounded-full object-cover ring-2 ring-white/80"
+              className="w-8 h-8 rounded-full object-cover ring-2 ring-white/80 shrink-0"
             />
           </button>
 

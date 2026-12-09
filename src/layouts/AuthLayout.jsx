@@ -1,7 +1,7 @@
 import React from 'react';
 import { CalendarCheck, Star, Utensils } from 'lucide-react';
 import { AUTH_IMAGES, AVATAR_IMAGES } from '../assets/images';
-import aureliaIcon from '../assets/aurelia-icon.png';
+import { AURELIA_LOGO } from '../assets/logo';
 import { useLanguage } from '../context/LanguageContext';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 
@@ -22,8 +22,8 @@ export default function AuthLayout({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <img
-                src={aureliaIcon}
-                alt="Aurelia logo"
+                src={AURELIA_LOGO}
+                alt="Aurelia"
                 className="w-11 h-11 rounded-2xl object-cover shadow-gold shrink-0"
               />
               <div>

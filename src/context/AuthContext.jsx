@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { AVATAR_IMAGES } from '../assets/images';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import {
   getStoredItem,
   removeStoredItem,
@@ -19,13 +20,28 @@ const DEFAULT_DEMO_USERS = [
     id: 'usr-admin-1',
     fullName: 'Alexandra Sterling',
     email: DEMO_ADMIN_CREDENTIALS.email,
-    phone: '+1 (212) 555-0199',
+    phone: '+998 (71) 200-01-99',
     password: DEMO_ADMIN_CREDENTIALS.password,
     role: 'Executive Admin',
     avatar: AVATAR_IMAGES[0],
     createdAt: '2026-01-01T09:00:00Z',
   },
 ];
+
+const mapSupabaseUser = (sbUser) => {
+  if (!sbUser) return null;
+  const meta = sbUser.user_metadata || {};
+  return {
+    id: sbUser.id,
+    fullName: meta.full_name || meta.name || sbUser.email?.split('@')[0] || 'Admin',
+    email: sbUser.email || '',
+    phone: meta.phone || sbUser.phone || '',
+    role: meta.role || 'Restaurant Manager',
+    avatar: meta.avatar_url || AVATAR_IMAGES[0],
+    createdAt: sbUser.created_at || new Date().toISOString(),
+    provider: 'supabase',
+  };
+};
 
 export function AuthProvider({ children }) {
   const [users, setUsers] = useState(() => {
@@ -42,6 +58,42 @@ export function AuthProvider({ children }) {
     setStoredItem(STORAGE_KEYS.USERS, users);
   }, [users]);
 
+  // Listen for active Supabase Auth session
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return undefined;
+
+    let active = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      if (data?.session?.user) {
+        const mapped = mapSupabaseUser(data.session.user);
+        setUser(mapped);
+        setStoredItem(STORAGE_KEYS.AUTH_USER, mapped);
+      }
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        const mapped = mapSupabaseUser(session.user);
+        setUser(mapped);
+        setStoredItem(STORAGE_KEYS.AUTH_USER, mapped);
+      } else {
+        setUser((prev) => {
+          if (prev?.provider === 'supabase') {
+            removeStoredItem(STORAGE_KEYS.AUTH_USER);
+            return null;
+          }
+          return prev;
+        });
+      }
+    });
+
+    return () => {
+      active = false;
+      listener?.subscription?.unsubscribe();
+    };
+  }, []);
+
   const persistSession = (sessionUser, remember = true) => {
     const safeUser = { ...sessionUser };
     delete safeUser.password;
@@ -54,30 +106,92 @@ export function AuthProvider({ children }) {
     }
   };
 
-  // Structured asynchronously so a real REST/GraphQL backend can replace this cleanly
   const login = async ({ email, password, remember = true }) => {
     setAuthLoading(true);
-    await new Promise((resolve) => setTimeout(resolve, 420));
     const normalizedEmail = email.trim().toLowerCase();
+
+    // 1. Try real Supabase Auth first
+    if (isSupabaseConfigured && supabase) {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: normalizedEmail,
+        password,
+      });
+
+      if (!error && data?.user) {
+        const mapped = mapSupabaseUser(data.user);
+        setAuthLoading(false);
+        persistSession(mapped, remember);
+        return mapped;
+      }
+
+      // If email exists in Supabase but needs confirmation, show exact error
+      if (error && /email not confirmed/i.test(error.message)) {
+        setAuthLoading(false);
+        throw new Error(
+          'Emailingiz hali tasdiqlanmagan. Pochtangizdagi tasdiqlash havolasini bosing yoki Supabase Auth sozlamasida "Confirm email" ni oʻchirib qoʻying.'
+        );
+      }
+    }
+
+    // 2. Fallback to local demo users (including default admin@aureliabistro.com)
     const matched = users.find(
       (u) => u.email.toLowerCase() === normalizedEmail && u.password === password
     );
     setAuthLoading(false);
+
     if (!matched) {
-      throw new Error('Invalid email or password. Try the demo admin credentials below.');
+      throw new Error('Email yoki parol notoʻgʻri. Qaytadan tekshirib koʻring.');
     }
-    persistSession(matched, remember);
+
+    persistSession({ ...matched, provider: 'local' }, remember);
     return matched;
   };
 
   const register = async ({ fullName, email, phone, password }) => {
     setAuthLoading(true);
-    await new Promise((resolve) => setTimeout(resolve, 480));
     const normalizedEmail = email.trim().toLowerCase();
+    const avatar = AVATAR_IMAGES[Math.floor(Math.random() * AVATAR_IMAGES.length)];
+
+    // 1. Register via Supabase Auth
+    if (isSupabaseConfigured && supabase) {
+      const { data, error } = await supabase.auth.signUp({
+        email: normalizedEmail,
+        password,
+        options: {
+          data: {
+            full_name: fullName.trim(),
+            phone: phone.trim(),
+            role: 'Restaurant Manager',
+            avatar_url: avatar,
+          },
+        },
+      });
+
+      if (error) {
+        setAuthLoading(false);
+        throw new Error(error.message);
+      }
+
+      if (data?.user) {
+        const mapped = mapSupabaseUser(data.user);
+        setAuthLoading(false);
+        // If session exists immediately (Confirm Email disabled), log straight in
+        if (data.session) {
+          persistSession(mapped, true);
+          return mapped;
+        }
+        // If Supabase requires email confirmation, still let user know clearly
+        throw new Error(
+          'Hisob Supabase’da yaratildi! Kirish uchun elektron pochtangizga yuborilgan tasdiqlash xatini oching.'
+        );
+      }
+    }
+
+    // 2. Local fallback if Supabase is not configured
     const exists = users.some((u) => u.email.toLowerCase() === normalizedEmail);
     if (exists) {
       setAuthLoading(false);
-      throw new Error('An account with this email already exists. Please sign in.');
+      throw new Error('Bu email allaqachon roʻyxatdan oʻtgan.');
     }
     const newUser = {
       id: `usr-${Date.now()}`,
@@ -86,11 +200,11 @@ export function AuthProvider({ children }) {
       phone: phone.trim(),
       password,
       role: 'Restaurant Manager',
-      avatar: AVATAR_IMAGES[Math.floor(Math.random() * AVATAR_IMAGES.length)],
+      avatar,
       createdAt: new Date().toISOString(),
+      provider: 'local',
     };
-    const nextUsers = [...users, newUser];
-    setUsers(nextUsers);
+    setUsers((prev) => [...prev, newUser]);
     setAuthLoading(false);
     persistSession(newUser, true);
     return newUser;
@@ -98,14 +212,27 @@ export function AuthProvider({ children }) {
 
   const loginWithGoogleDemo = async () => {
     setAuthLoading(true);
-    await new Promise((resolve) => setTimeout(resolve, 450));
+    if (isSupabaseConfigured && supabase) {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/admin/dashboard`,
+        },
+      });
+      if (!error) {
+        setAuthLoading(false);
+        return null;
+      }
+    }
+    // Fallback demo sign-in if Google OAuth provider isn't enabled in Supabase yet
+    await new Promise((resolve) => setTimeout(resolve, 350));
     const admin = users[0] || DEFAULT_DEMO_USERS[0];
     setAuthLoading(false);
-    persistSession(admin, true);
+    persistSession({ ...admin, provider: 'local' }, true);
     return admin;
   };
 
-  const updateProfile = ({ fullName, email, phone, avatar }) => {
+  const updateProfile = async ({ fullName, email, phone, avatar }) => {
     if (!user) return;
     const updatedUser = {
       ...user,
@@ -114,6 +241,18 @@ export function AuthProvider({ children }) {
       phone: phone ?? user.phone,
       avatar: avatar ?? user.avatar,
     };
+
+    if (isSupabaseConfigured && supabase && user.provider === 'supabase') {
+      await supabase.auth.updateUser({
+        email: updatedUser.email !== user.email ? updatedUser.email : undefined,
+        data: {
+          full_name: updatedUser.fullName,
+          phone: updatedUser.phone,
+          avatar_url: updatedUser.avatar,
+        },
+      });
+    }
+
     setUser(updatedUser);
     setStoredItem(STORAGE_KEYS.AUTH_USER, updatedUser);
     setUsers((prev) =>
@@ -121,8 +260,15 @@ export function AuthProvider({ children }) {
     );
   };
 
-  const updatePassword = ({ currentPassword, newPassword }) => {
+  const updatePassword = async ({ currentPassword, newPassword }) => {
     if (!user) throw new Error('Not authenticated.');
+
+    if (isSupabaseConfigured && supabase && user.provider === 'supabase') {
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) throw new Error(error.message);
+      return;
+    }
+
     const record = users.find((u) => u.id === user.id);
     if (!record || record.password !== currentPassword) {
       throw new Error('Current password is incorrect.');
@@ -132,7 +278,10 @@ export function AuthProvider({ children }) {
     );
   };
 
-  const logout = () => {
+  const logout = async () => {
+    if (isSupabaseConfigured && supabase) {
+      await supabase.auth.signOut().catch(() => {});
+    }
     setUser(null);
     removeStoredItem(STORAGE_KEYS.AUTH_USER);
     sessionStorage.removeItem(STORAGE_KEYS.AUTH_USER);
@@ -162,4 +311,3 @@ export const useAuth = () => {
   if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
   return ctx;
 };
-

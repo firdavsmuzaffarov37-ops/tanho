@@ -1,5 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { AVATAR_IMAGES, FOOD_IMAGES } from '../assets/images';
+import { isSupabaseConfigured } from '../lib/supabase';
+import { dbSync, fetchAllFromSupabase, seedAllToSupabase } from '../lib/supabaseDb';
 import {
   getInitialRestaurantData,
   getStoredItem,
@@ -23,6 +25,10 @@ export function RestaurantProvider({ children }) {
   const [globalSearch, setGlobalSearch] = useState('');
   const [toasts, setToasts] = useState([]);
   const [isQuickOrderOpen, setIsQuickOrderOpen] = useState(false);
+  const [supabaseStatus, setSupabaseStatus] = useState(
+    isSupabaseConfigured ? 'connecting' : 'unconfigured'
+  );
+  const [supabaseError, setSupabaseError] = useState('');
 
   useEffect(() => {
     setStoredItem(STORAGE_KEYS.DATA, data);
@@ -49,10 +55,82 @@ export function RestaurantProvider({ children }) {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
+  // Hydrate from Supabase PostgreSQL on mount
+  const refreshFromSupabase = useCallback(async () => {
+    if (!isSupabaseConfigured) {
+      setSupabaseStatus('unconfigured');
+      return;
+    }
+    setSupabaseStatus('connecting');
+    const result = await fetchAllFromSupabase();
+
+    if (result.status === 'connected' && result.data) {
+      setData((prev) => ({
+        ...prev,
+        categories: result.data.categories.length ? result.data.categories : prev.categories,
+        menu: result.data.menu.length ? result.data.menu : prev.menu,
+        tables: result.data.tables.length ? result.data.tables : prev.tables,
+        customers: result.data.customers.length ? result.data.customers : prev.customers,
+        orders: result.data.orders.length ? result.data.orders : prev.orders,
+        reservations: result.data.reservations.length
+          ? result.data.reservations
+          : prev.reservations,
+        employees: result.data.employees.length ? result.data.employees : prev.employees,
+        inventory: result.data.inventory.length ? result.data.inventory : prev.inventory,
+        settings: result.data.settings ? { ...prev.settings, ...result.data.settings } : prev.settings,
+        notifications: result.data.notifications.length
+          ? result.data.notifications
+          : prev.notifications,
+      }));
+      setSupabaseStatus('connected');
+      setSupabaseError('');
+      return;
+    }
+
+    if (result.status === 'empty') {
+      // Tables exist in Supabase and are empty — seed initial restaurant dataset automatically!
+      const initialSnapshot = getStoredItem(STORAGE_KEYS.DATA, null) || getInitialRestaurantData();
+      const seeded = await seedAllToSupabase(initialSnapshot);
+      if (seeded.ok) {
+        setSupabaseStatus('connected');
+        setSupabaseError('');
+      } else {
+        setSupabaseStatus('error');
+        setSupabaseError(seeded.error || '');
+      }
+      return;
+    }
+
+    setSupabaseStatus(result.status);
+    setSupabaseError(result.error || '');
+  }, []);
+
+  useEffect(() => {
+    refreshFromSupabase();
+  }, [refreshFromSupabase]);
+
+  const syncLocalToSupabase = async () => {
+    if (!isSupabaseConfigured) {
+      showToast('Supabase sozlanmagan (.env ni tekshiring)', 'error');
+      return;
+    }
+    setSupabaseStatus('connecting');
+    const res = await seedAllToSupabase(data);
+    if (res.ok) {
+      setSupabaseStatus('connected');
+      setSupabaseError('');
+      showToast('Barcha maʼlumotlar Supabase bazasiga sinxronlandi!');
+    } else {
+      setSupabaseStatus('needs_schema');
+      setSupabaseError(res.error || '');
+      showToast(`Supabase xatosi: ${res.error}`, 'error');
+    }
+  };
+
   const setActiveBranch = (branchId) => {
     setData((prev) => ({ ...prev, activeBranchId: branchId }));
     const branch = data.branches.find((b) => b.id === branchId);
-    if (branch) showToast(`Switched branch to ${branch.name}`, 'info');
+    if (branch) showToast(`${branch.name}`, 'info');
   };
 
   // --- MENU CRUD ---
@@ -65,42 +143,55 @@ export function RestaurantProvider({ children }) {
       image: item.image || FOOD_IMAGES.truffleBurger,
     };
     setData((prev) => ({ ...prev, menu: [newItem, ...prev.menu] }));
-    showToast(`Added "${newItem.name}" to the menu`);
+    dbSync.upsertMenuItem(newItem);
+    showToast(`"${newItem.name}" menyuga qoʻshildi`);
   };
 
   const updateMenuItem = (id, updates) => {
+    let updatedRecord = null;
     setData((prev) => ({
       ...prev,
-      menu: prev.menu.map((m) =>
-        m.id === id ? { ...m, ...updates, price: Number(updates.price ?? m.price) } : m
-      ),
+      menu: prev.menu.map((m) => {
+        if (m.id !== id) return m;
+        updatedRecord = { ...m, ...updates, price: Number(updates.price ?? m.price) };
+        return updatedRecord;
+      }),
     }));
-    showToast('Menu item updated');
+    if (updatedRecord) dbSync.upsertMenuItem(updatedRecord);
+    showToast('Menyu yangilandi');
   };
 
   const deleteMenuItem = (id) => {
     setData((prev) => ({ ...prev, menu: prev.menu.filter((m) => m.id !== id) }));
-    showToast('Menu item removed', 'warning');
+    dbSync.deleteMenuItem(id);
+    showToast('Taom oʻchirildi', 'warning');
   };
 
   // --- CATEGORIES CRUD ---
   const addCategory = (cat) => {
     const newCat = { ...cat, id: `cat-${Date.now()}`, status: cat.status || 'Active' };
     setData((prev) => ({ ...prev, categories: [...prev.categories, newCat] }));
-    showToast(`Category "${newCat.name}" created`);
+    dbSync.upsertCategory(newCat);
+    showToast(`"${newCat.name}" kategoriyasi yaratildi`);
   };
 
   const updateCategory = (id, updates) => {
+    let updatedCat = null;
     setData((prev) => {
       const oldCat = prev.categories.find((c) => c.id === id);
-      const nextCategories = prev.categories.map((c) => (c.id === id ? { ...c, ...updates } : c));
+      const nextCategories = prev.categories.map((c) => {
+        if (c.id !== id) return c;
+        updatedCat = { ...c, ...updates };
+        return updatedCat;
+      });
       const nextMenu =
         oldCat && updates.name && oldCat.name !== updates.name
           ? prev.menu.map((m) => (m.category === oldCat.name ? { ...m, category: updates.name } : m))
           : prev.menu;
       return { ...prev, categories: nextCategories, menu: nextMenu };
     });
-    showToast('Category updated');
+    if (updatedCat) dbSync.upsertCategory(updatedCat);
+    showToast('Kategoriya yangilandi');
   };
 
   const deleteCategory = (id) => {
@@ -108,7 +199,8 @@ export function RestaurantProvider({ children }) {
       ...prev,
       categories: prev.categories.filter((c) => c.id !== id),
     }));
-    showToast('Category deleted', 'warning');
+    dbSync.deleteCategory(id);
+    showToast('Kategoriya oʻchirildi', 'warning');
   };
 
   // --- ORDERS CRUD ---
@@ -137,43 +229,46 @@ export function RestaurantProvider({ children }) {
       notes: orderInput.notes || '',
     };
 
+    const newNotification = {
+      id: `notif-${Date.now()}`,
+      title: `New Order ${newOrder.id}`,
+      message: `${newOrder.customerName} · ${newOrder.orderType}`,
+      time: 'Just now',
+      read: false,
+      type: 'order',
+    };
+
+    let updatedCustomer = null;
     setData((prev) => {
       const nextCustomers = matchedCustomer
-        ? prev.customers.map((c) =>
-            c.id === matchedCustomer.id
-              ? {
-                  ...c,
-                  totalOrders: c.totalOrders + 1,
-                  totalSpent: Number((c.totalSpent + newOrder.total).toFixed(2)),
-                }
-              : c
-          )
+        ? prev.customers.map((c) => {
+            if (c.id !== matchedCustomer.id) return c;
+            updatedCustomer = {
+              ...c,
+              totalOrders: c.totalOrders + 1,
+              totalSpent: Number((c.totalSpent + newOrder.total).toFixed(2)),
+            };
+            return updatedCustomer;
+          })
         : prev.customers;
-
-      const nextNotifications = [
-        {
-          id: `notif-${Date.now()}`,
-          title: `New Order ${newOrder.id}`,
-          message: `${newOrder.customerName} placed a ${newOrder.orderType} order ($${newOrder.total.toFixed(2)}).`,
-          time: 'Just now',
-          read: false,
-          type: 'order',
-        },
-        ...prev.notifications,
-      ];
 
       return {
         ...prev,
         orders: [newOrder, ...prev.orders],
         customers: nextCustomers,
-        notifications: nextNotifications,
+        notifications: [newNotification, ...prev.notifications],
       };
     });
-    showToast(`Order ${newOrder.id} created successfully`);
+
+    dbSync.upsertOrder(newOrder);
+    dbSync.upsertNotification(newNotification);
+    if (updatedCustomer) dbSync.upsertCustomer(updatedCustomer);
+    showToast(`Buyurtma ${newOrder.id} yaratildi`);
     return newOrder;
   };
 
   const updateOrder = (id, updates) => {
+    let updatedRecord = null;
     setData((prev) => ({
       ...prev,
       orders: prev.orders.map((o) => {
@@ -186,15 +281,18 @@ export function RestaurantProvider({ children }) {
                 .toFixed(2)
             )
           : updates.total ?? o.total;
-        return { ...o, ...updates, items, total };
+        updatedRecord = { ...o, ...updates, items, total };
+        return updatedRecord;
       }),
     }));
-    showToast(`Order ${id} updated`);
+    if (updatedRecord) dbSync.upsertOrder(updatedRecord);
+    showToast(`Buyurtma ${id} yangilandi`);
   };
 
   const deleteOrder = (id) => {
     setData((prev) => ({ ...prev, orders: prev.orders.filter((o) => o.id !== id) }));
-    showToast(`Order ${id} deleted`, 'warning');
+    dbSync.deleteOrder(id);
+    showToast(`Buyurtma ${id} oʻchirildi`, 'warning');
   };
 
   // --- TABLES CRUD ---
@@ -206,24 +304,28 @@ export function RestaurantProvider({ children }) {
       currentOrder: '',
     };
     setData((prev) => ({ ...prev, tables: [...prev.tables, newTable] }));
-    showToast(`Table ${newTable.number} added to floor plan`);
+    dbSync.upsertTable(newTable);
+    showToast(`Stol ${newTable.number} qoʻshildi`);
   };
 
   const updateTable = (id, updates) => {
+    let updatedRecord = null;
     setData((prev) => ({
       ...prev,
-      tables: prev.tables.map((t) =>
-        t.id === id
-          ? { ...t, ...updates, capacity: Number(updates.capacity ?? t.capacity) }
-          : t
-      ),
+      tables: prev.tables.map((t) => {
+        if (t.id !== id) return t;
+        updatedRecord = { ...t, ...updates, capacity: Number(updates.capacity ?? t.capacity) };
+        return updatedRecord;
+      }),
     }));
-    showToast('Table updated');
+    if (updatedRecord) dbSync.upsertTable(updatedRecord);
+    showToast('Stol holati yangilandi');
   };
 
   const deleteTable = (id) => {
     setData((prev) => ({ ...prev, tables: prev.tables.filter((t) => t.id !== id) }));
-    showToast('Table removed', 'warning');
+    dbSync.deleteTable(id);
+    showToast('Stol oʻchirildi', 'warning');
   };
 
   // --- RESERVATIONS CRUD ---
@@ -236,17 +338,22 @@ export function RestaurantProvider({ children }) {
       status: res.status || (data.settings.autoApproveReservations ? 'Approved' : 'Pending'),
     };
     setData((prev) => ({ ...prev, reservations: [newRes, ...prev.reservations] }));
-    showToast(`Reservation ${newRes.id} created`);
+    dbSync.upsertReservation(newRes);
+    showToast(`Bron ${newRes.id} yaratildi`);
   };
 
   const updateReservation = (id, updates) => {
+    let updatedRecord = null;
     setData((prev) => ({
       ...prev,
-      reservations: prev.reservations.map((r) =>
-        r.id === id ? { ...r, ...updates, guests: Number(updates.guests ?? r.guests) } : r
-      ),
+      reservations: prev.reservations.map((r) => {
+        if (r.id !== id) return r;
+        updatedRecord = { ...r, ...updates, guests: Number(updates.guests ?? r.guests) };
+        return updatedRecord;
+      }),
     }));
-    showToast(`Reservation ${id} updated`);
+    if (updatedRecord) dbSync.upsertReservation(updatedRecord);
+    showToast(`Bron ${id} yangilandi`);
   };
 
   const deleteReservation = (id) => {
@@ -254,7 +361,8 @@ export function RestaurantProvider({ children }) {
       ...prev,
       reservations: prev.reservations.filter((r) => r.id !== id),
     }));
-    showToast(`Reservation ${id} removed`, 'warning');
+    dbSync.deleteReservation(id);
+    showToast(`Bron ${id} oʻchirildi`, 'warning');
   };
 
   // --- CUSTOMERS CRUD ---
@@ -269,15 +377,22 @@ export function RestaurantProvider({ children }) {
       tier: cust.tier || 'Regular',
     };
     setData((prev) => ({ ...prev, customers: [newCust, ...prev.customers] }));
-    showToast(`Customer "${newCust.name}" added`);
+    dbSync.upsertCustomer(newCust);
+    showToast(`Mijoz "${newCust.name}" qoʻshildi`);
   };
 
   const updateCustomer = (id, updates) => {
+    let updatedRecord = null;
     setData((prev) => ({
       ...prev,
-      customers: prev.customers.map((c) => (c.id === id ? { ...c, ...updates } : c)),
+      customers: prev.customers.map((c) => {
+        if (c.id !== id) return c;
+        updatedRecord = { ...c, ...updates };
+        return updatedRecord;
+      }),
     }));
-    showToast('Customer profile updated');
+    if (updatedRecord) dbSync.upsertCustomer(updatedRecord);
+    showToast('Mijoz profili yangilandi');
   };
 
   const deleteCustomer = (id) => {
@@ -285,7 +400,8 @@ export function RestaurantProvider({ children }) {
       ...prev,
       customers: prev.customers.filter((c) => c.id !== id),
     }));
-    showToast('Customer removed', 'warning');
+    dbSync.deleteCustomer(id);
+    showToast('Mijoz oʻchirildi', 'warning');
   };
 
   // --- EMPLOYEES CRUD ---
@@ -298,22 +414,28 @@ export function RestaurantProvider({ children }) {
       avatar: emp.avatar || AVATAR_IMAGES[Math.floor(Math.random() * AVATAR_IMAGES.length)],
     };
     setData((prev) => ({ ...prev, employees: [newEmp, ...prev.employees] }));
-    showToast(`Employee "${newEmp.name}" added`);
+    dbSync.upsertEmployee(newEmp);
+    showToast(`Xodim "${newEmp.name}" qoʻshildi`);
   };
 
   const updateEmployee = (id, updates) => {
+    let updatedRecord = null;
     setData((prev) => ({
       ...prev,
-      employees: prev.employees.map((e) =>
-        e.id === id ? { ...e, ...updates, salary: Number(updates.salary ?? e.salary) } : e
-      ),
+      employees: prev.employees.map((e) => {
+        if (e.id !== id) return e;
+        updatedRecord = { ...e, ...updates, salary: Number(updates.salary ?? e.salary) };
+        return updatedRecord;
+      }),
     }));
-    showToast('Employee record updated');
+    if (updatedRecord) dbSync.upsertEmployee(updatedRecord);
+    showToast('Xodim maʼlumotlari yangilandi');
   };
 
   const deleteEmployee = (id) => {
     setData((prev) => ({ ...prev, employees: prev.employees.filter((e) => e.id !== id) }));
-    showToast('Employee removed', 'warning');
+    dbSync.deleteEmployee(id);
+    showToast('Xodim oʻchirildi', 'warning');
   };
 
   // --- INVENTORY CRUD ---
@@ -327,58 +449,77 @@ export function RestaurantProvider({ children }) {
       lastRestocked: new Date().toISOString().slice(0, 10),
     };
     setData((prev) => ({ ...prev, inventory: [newItem, ...prev.inventory] }));
-    showToast(`Ingredient "${newItem.name}" added to inventory`);
+    dbSync.upsertInventory(newItem);
+    showToast(`"${newItem.name}" omborga qoʻshildi`);
   };
 
   const updateInventoryItem = (id, updates) => {
+    let updatedRecord = null;
     setData((prev) => ({
       ...prev,
-      inventory: prev.inventory.map((i) =>
-        i.id === id
-          ? {
-              ...i,
-              ...updates,
-              quantity: Number(updates.quantity ?? i.quantity),
-              minThreshold: Number(updates.minThreshold ?? i.minThreshold),
-              purchasePrice: Number(updates.purchasePrice ?? i.purchasePrice),
-            }
-          : i
-      ),
+      inventory: prev.inventory.map((i) => {
+        if (i.id !== id) return i;
+        updatedRecord = {
+          ...i,
+          ...updates,
+          quantity: Number(updates.quantity ?? i.quantity),
+          minThreshold: Number(updates.minThreshold ?? i.minThreshold),
+          purchasePrice: Number(updates.purchasePrice ?? i.purchasePrice),
+        };
+        return updatedRecord;
+      }),
     }));
-    showToast('Inventory updated');
+    if (updatedRecord) dbSync.upsertInventory(updatedRecord);
+    showToast('Ombor yangilandi');
   };
 
   const deleteInventoryItem = (id) => {
     setData((prev) => ({ ...prev, inventory: prev.inventory.filter((i) => i.id !== id) }));
-    showToast('Inventory item deleted', 'warning');
+    dbSync.deleteInventory(id);
+    showToast('Masalliq oʻchirildi', 'warning');
   };
 
   // --- SETTINGS & NOTIFICATIONS ---
   const updateSettings = (updates) => {
-    setData((prev) => ({ ...prev, settings: { ...prev.settings, ...updates } }));
-    showToast('Restaurant settings saved');
+    let nextSettings = null;
+    setData((prev) => {
+      nextSettings = { ...prev.settings, ...updates };
+      return { ...prev, settings: nextSettings };
+    });
+    if (nextSettings) dbSync.upsertSettings(nextSettings);
+    showToast('Sozlamalar saqlandi');
   };
 
   const markNotificationRead = (id) => {
+    let updatedNotif = null;
     setData((prev) => ({
       ...prev,
-      notifications: prev.notifications.map((n) => (n.id === id ? { ...n, read: true } : n)),
+      notifications: prev.notifications.map((n) => {
+        if (n.id !== id) return n;
+        updatedNotif = { ...n, read: true };
+        return updatedNotif;
+      }),
     }));
+    if (updatedNotif) dbSync.upsertNotification(updatedNotif);
   };
 
   const markAllNotificationsRead = () => {
-    setData((prev) => ({
-      ...prev,
-      notifications: prev.notifications.map((n) => ({ ...n, read: true })),
-    }));
-    showToast('All notifications marked as read', 'info');
+    setData((prev) => {
+      const updated = prev.notifications.map((n) => ({ ...n, read: true }));
+      updated.forEach((n) => dbSync.upsertNotification(n));
+      return { ...prev, notifications: updated };
+    });
+    showToast('Barcha bildirishnomalar oʻqildi', 'info');
   };
 
-  const resetDemoData = () => {
+  const resetDemoData = async () => {
     const fresh = getInitialRestaurantData();
     setData(fresh);
     setStoredItem(STORAGE_KEYS.DATA, fresh);
-    showToast('Demo data restored to defaults', 'info');
+    if (isSupabaseConfigured) {
+      await seedAllToSupabase(fresh);
+    }
+    showToast('Demo maʼlumotlar tiklandi', 'info');
   };
 
   return (
@@ -393,6 +534,10 @@ export function RestaurantProvider({ children }) {
         dismissToast,
         isQuickOrderOpen,
         setIsQuickOrderOpen,
+        supabaseStatus,
+        supabaseError,
+        refreshFromSupabase,
+        syncLocalToSupabase,
         addMenuItem,
         updateMenuItem,
         deleteMenuItem,
@@ -433,4 +578,3 @@ export const useRestaurant = () => {
   if (!ctx) throw new Error('useRestaurant must be used inside RestaurantProvider');
   return ctx;
 };
-

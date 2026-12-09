@@ -20,7 +20,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useRestaurant } from '../context/RestaurantContext';
-import aureliaIcon from '../assets/aurelia-icon.png';
+import { AURELIA_LOGO } from '../assets/logo';
 
 const NAV_ITEMS = [
   { to: '/admin/dashboard', key: 'nav.dashboard', icon: LayoutDashboard },
@@ -62,8 +62,8 @@ export default function Sidebar({ mobileOpen, onClose }) {
           className="flex items-center gap-3 cursor-pointer"
         >
           <img
-            src={aureliaIcon}
-            alt="Aurelia logo"
+            src={AURELIA_LOGO}
+            alt="Aurelia"
             className="w-11 h-11 rounded-2xl object-cover shadow-gold shrink-0"
           />
           <div>
