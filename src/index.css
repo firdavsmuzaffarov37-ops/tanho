@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-ivory-100 text-charcoal-900 dark:bg-[#141312] dark:text-ivory-100 transition-colors duration-200;
+  }
+}
+
+@layer components {
+  .card-surface {
+    @apply bg-white dark:bg-[#1E1C1A] border border-ivory-300/80 dark:border-white/10 rounded-3xl shadow-soft transition-all duration-200;
+  }
+
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-gold-400 hover:bg-gold-500 active:scale-[0.99] text-charcoal-950 font-semibold px-5 py-2.5 shadow-gold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-ivory-100 hover:bg-ivory-200 dark:bg-white/5 dark:hover:bg-white/10 text-charcoal-800 dark:text-ivory-100 font-medium px-4 py-2.5 border border-ivory-300 dark:border-white/10 transition-all duration-200;
+  }
+
+  .btn-lavender {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-lavender-100 hover:bg-lavender-200 text-lavender-600 font-semibold px-4 py-2.5 transition-all duration-200;
+  }
+
+  .input-field {
+    @apply w-full rounded-2xl border border-ivory-300 dark:border-white/10 bg-ivory-50/70 dark:bg-[#171514] px-4 py-3 text-sm text-charcoal-900 dark:text-ivory-100 placeholder:text-charcoal-500/70 focus:border-gold-400 focus:bg-white dark:focus:bg-[#1F1D1B] focus:outline-none focus:ring-4 focus:ring-gold-400/15 transition-all duration-200;
+  }
+
+  .label-text {
+    @apply block text-xs font-semibold uppercase tracking-wider text-charcoal-600 dark:text-ivory-300 mb-1.5;
+  }
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(120, 113, 108, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(120, 113, 108, 0.45);
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: floatSlow 6.5s ease-in-out 1.4s infinite;
+}
+
