@@ -10,12 +10,15 @@ import {
   MapPin,
   Menu as MenuIcon,
   Minus,
+  Moon,
   Phone,
   Plus,
   Search,
+  Settings as SettingsIcon,
   ShoppingBag,
   Sparkles,
   Star,
+  Sun,
   UtensilsCrossed,
   X,
   Mail,
@@ -24,7 +27,7 @@ import { AUTH_IMAGES, AVATAR_IMAGES, FALLBACK_FOOD_IMAGE } from '../../assets/im
 import { AURELIA_LOGO } from '../../assets/logo';
 import LanguageSwitcher from '../../components/LanguageSwitcher';
 import CartDrawer from '../../components/CartDrawer';
-import { ToastContainer } from '../../components/Modal';
+import Modal, { ToastContainer } from '../../components/Modal';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useRestaurant } from '../../context/RestaurantContext';
@@ -88,7 +91,9 @@ export default function Home() {
     tables,
     branches,
     settings,
+    updateSettings,
     addReservation,
+    showToast,
     toasts,
     dismissToast,
   } = useRestaurant();
@@ -101,6 +106,32 @@ export default function Home() {
   const [menuSearch, setMenuSearch] = useState('');
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  const [guestProfile, setGuestProfile] = useState(() => {
+    try {
+      const saved = localStorage.getItem('tanho_guest_profile_v1');
+      return saved ? JSON.parse(saved) : { name: '', phone: '', address: '' };
+    } catch {
+      return { name: '', phone: '', address: '' };
+    }
+  });
+
+  const handleSaveGuestSettings = (e) => {
+    e.preventDefault();
+    try {
+      localStorage.setItem('tanho_guest_profile_v1', JSON.stringify(guestProfile));
+    } catch {
+      // ignore
+    }
+    setResForm((prev) => ({
+      ...prev,
+      customerName: prev.customerName || guestProfile.name,
+      phone: prev.phone || guestProfile.phone,
+    }));
+    showToast(st.settingsModal.savedMsg);
+    setSettingsOpen(false);
+  };
 
   // Hidden keyboard shortcut for admin: Ctrl + Shift + A (or Cmd + Shift + A)
   useEffect(() => {
@@ -120,8 +151,8 @@ export default function Home() {
   );
 
   const [resForm, setResForm] = useState({
-    customerName: '',
-    phone: '',
+    customerName: guestProfile.name || '',
+    phone: guestProfile.phone || '',
     email: '',
     date: new Date().toISOString().slice(0, 10),
     time: '19:30',
@@ -240,6 +271,16 @@ export default function Home() {
             <div className="hidden sm:block">
               <LanguageSwitcher />
             </div>
+
+            <button
+              type="button"
+              onClick={() => setSettingsOpen(true)}
+              title={st.nav.settings}
+              aria-label={st.nav.settings}
+              className="w-11 h-11 flex items-center justify-center rounded-2xl bg-ivory-100 hover:bg-ivory-200 dark:bg-white/5 dark:hover:bg-white/10 border border-ivory-300/80 dark:border-white/10 text-charcoal-700 dark:text-ivory-100 transition-colors shrink-0"
+            >
+              <SettingsIcon className="w-4 h-4" />
+            </button>
 
             <button
               type="button"
@@ -992,7 +1033,137 @@ export default function Home() {
         cart={cart}
         onUpdateQty={updateCartQty}
         onClearCart={() => setCart([])}
+        guestProfile={guestProfile}
       />
+
+      {/* Customer Site Settings Modal */}
+      <Modal
+        isOpen={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        title={st.settingsModal.title}
+        subtitle={st.settingsModal.subtitle}
+        size="md"
+      >
+        <form onSubmit={handleSaveGuestSettings} className="space-y-5">
+          {/* Language & Theme */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="p-4 rounded-2xl bg-ivory-50 dark:bg-white/[0.03] border border-ivory-200 dark:border-white/10 space-y-2.5">
+              <label className="label-text mb-0">{st.settingsModal.language}</label>
+              <LanguageSwitcher compact />
+            </div>
+
+            <div className="p-4 rounded-2xl bg-ivory-50 dark:bg-white/[0.03] border border-ivory-200 dark:border-white/10 space-y-2.5">
+              <label className="label-text mb-0">{st.settingsModal.theme}</label>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => updateSettings({ theme: 'light' })}
+                  className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-xs font-bold border transition-all ${
+                    settings.theme !== 'dark'
+                      ? 'bg-gold-400 text-charcoal-950 border-gold-400 shadow-sm'
+                      : 'bg-white dark:bg-white/5 text-charcoal-600 dark:text-ivory-200 border-ivory-300 dark:border-white/10'
+                  }`}
+                >
+                  <Sun className="w-3.5 h-3.5" />
+                  {st.settingsModal.light}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => updateSettings({ theme: 'dark' })}
+                  className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-xs font-bold border transition-all ${
+                    settings.theme === 'dark'
+                      ? 'bg-lavender-600 text-white border-lavender-600'
+                      : 'bg-white dark:bg-white/5 text-charcoal-600 dark:text-ivory-200 border-ivory-300 dark:border-white/10'
+                  }`}
+                >
+                  <Moon className="w-3.5 h-3.5" />
+                  {st.settingsModal.dark}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Currency */}
+          <div>
+            <label className="label-text">{st.settingsModal.currency}</label>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { code: 'UZS', label: 'UZS (soʻm)' },
+                { code: 'USD', label: 'USD ($)' },
+                { code: 'EUR', label: 'EUR (€)' },
+              ].map((cur) => (
+                <button
+                  key={cur.code}
+                  type="button"
+                  onClick={() => updateSettings({ currency: cur.code })}
+                  className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all ${
+                    currency === cur.code
+                      ? 'bg-charcoal-900 text-white border-charcoal-900 dark:bg-gold-400 dark:text-charcoal-950'
+                      : 'bg-ivory-50 dark:bg-white/5 text-charcoal-600 dark:text-ivory-200 border-ivory-300 dark:border-white/10'
+                  }`}
+                >
+                  {cur.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Saved Guest Profile */}
+          <div className="pt-2 border-t border-ivory-200 dark:border-white/10 space-y-3">
+            <div>
+              <h4 className="text-sm font-bold text-charcoal-900 dark:text-ivory-50">
+                {st.settingsModal.guestProfile}
+              </h4>
+              <p className="text-xs text-charcoal-500">{st.settingsModal.guestProfileSub}</p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="label-text">{st.settingsModal.name}</label>
+                <input
+                  type="text"
+                  className="input-field"
+                  value={guestProfile.name}
+                  onChange={(e) => setGuestProfile((p) => ({ ...p, name: e.target.value }))}
+                  placeholder={st.settingsModal.name}
+                />
+              </div>
+              <div>
+                <label className="label-text">{st.settingsModal.phone}</label>
+                <input
+                  type="tel"
+                  className="input-field"
+                  value={guestProfile.phone}
+                  onChange={(e) => setGuestProfile((p) => ({ ...p, phone: e.target.value }))}
+                  placeholder="+998 (90) 123-45-67"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="label-text">{st.settingsModal.address}</label>
+              <input
+                type="text"
+                className="input-field"
+                value={guestProfile.address}
+                onChange={(e) => setGuestProfile((p) => ({ ...p, address: e.target.value }))}
+                placeholder={st.settingsModal.address}
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => setSettingsOpen(false)}
+              className="btn-secondary text-sm"
+            >
+              {t('common.cancel')}
+            </button>
+            <button type="submit" className="btn-gold text-sm">
+              {st.settingsModal.saveBtn}
+            </button>
+          </div>
+        </form>
+      </Modal>
 
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>

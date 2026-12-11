@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   CheckCircle2,
   Minus,
@@ -18,21 +18,28 @@ export default function CartDrawer({
   cart,
   onUpdateQty,
   onClearCart,
+  guestProfile,
 }) {
   const { language, tStatus, tDishNameById, tZone, formatPrice } = useLanguage();
   const { tables, settings, addOrder } = useRestaurant();
   const st = SITE_TRANSLATIONS[language] || SITE_TRANSLATIONS.uz;
   const currency = settings.currency || 'UZS';
 
-  const [customerName, setCustomerName] = useState('');
-  const [phone, setPhone] = useState('');
+  const [customerName, setCustomerName] = useState(guestProfile?.name || '');
+  const [phone, setPhone] = useState(guestProfile?.phone || '');
   const [orderType, setOrderType] = useState('Delivery');
   const [tableNumber, setTableNumber] = useState(
     tables.find((tb) => tb.status === 'Available')?.number || tables[0]?.number || 'T-01'
   );
-  const [notes, setNotes] = useState('');
+  const [notes, setNotes] = useState(guestProfile?.address || '');
   const [error, setError] = useState('');
   const [placedOrder, setPlacedOrder] = useState(null);
+
+  useEffect(() => {
+    if (guestProfile?.name && !customerName) setCustomerName(guestProfile.name);
+    if (guestProfile?.phone && !phone) setPhone(guestProfile.phone);
+    if (guestProfile?.address && !notes) setNotes(guestProfile.address);
+  }, [guestProfile, isOpen]);
 
   if (!isOpen) return null;
 
