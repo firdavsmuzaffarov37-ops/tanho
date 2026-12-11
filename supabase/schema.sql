@@ -1,5 +1,5 @@
 -- ============================================================================
--- Aurelia Restaurant Management System — Supabase PostgreSQL Schema
+-- Tanho Restaurant Management System — Supabase PostgreSQL Schema
 -- Paste and run this script in Supabase Dashboard -> SQL Editor -> New Query
 -- ============================================================================
 
@@ -122,7 +122,7 @@ CREATE TABLE IF NOT EXISTS public.inventory_items (
 -- 9. Restaurant Settings (singleton row id = 'default')
 CREATE TABLE IF NOT EXISTS public.restaurant_settings (
   id TEXT PRIMARY KEY DEFAULT 'default',
-  restaurant_name TEXT DEFAULT 'Aurelia Bistro & Kitchen',
+  restaurant_name TEXT DEFAULT 'Tanho Restaurant',
   tagline TEXT DEFAULT 'Modern Culinary & Hospitality Suite',
   address TEXT DEFAULT '',
   phone TEXT DEFAULT '',

@@ -56,7 +56,7 @@ export const FALLBACK_FOOD_IMAGE =
     `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
       <rect width="600" height="400" fill="#FAF8F3"/>
       <circle cx="300" cy="190" r="80" fill="#FEF6C7" stroke="#F5C428" stroke-width="4"/>
-      <text x="300" y="200" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="600" fill="#3D3935">Aurelia Dish</text>
+      <text x="300" y="200" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="600" fill="#3D3935">Tanho Dish</text>
     </svg>`
   );
 

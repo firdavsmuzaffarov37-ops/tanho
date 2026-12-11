@@ -3,7 +3,7 @@ import { AVATAR_IMAGES, FOOD_IMAGES } from '../assets/images';
 export const STORAGE_KEYS = {
   AUTH_USER: 'aurelia_auth_user_v1',
   USERS: 'aurelia_users_v1',
-  DATA: 'aurelia_restaurant_data_v2',
+  DATA: 'tanho_restaurant_data_v3',
 };
 
 export const getStoredItem = (key, fallback = null) => {
@@ -86,9 +86,9 @@ export const exportToCSV = (filename, rows) => {
 };
 
 export const INITIAL_BRANCHES = [
-  { id: 'br-1', name: 'Aurelia Markaziy — Tashkent City', city: 'Toshkent', code: 'TAS-01' },
-  { id: 'br-2', name: 'Aurelia Bogʻ Terrasasi', city: 'Toshkent', code: 'TAS-02' },
-  { id: 'br-3', name: 'Aurelia Samarqand Lounge', city: 'Samarqand', code: 'SAM-03' },
+  { id: 'br-1', name: 'Tanho Markaziy — Tashkent City', city: 'Toshkent', code: 'TAS-01' },
+  { id: 'br-2', name: 'Tanho Bogʻ Terrasasi', city: 'Toshkent', code: 'TAS-02' },
+  { id: 'br-3', name: 'Tanho Samarqand Lounge', city: 'Samarqand', code: 'SAM-03' },
 ];
 
 export const INITIAL_CATEGORIES = [
@@ -650,7 +650,7 @@ export const INITIAL_EMPLOYEES = [
   {
     id: 'emp-1',
     name: 'Chef Lorenzo Bellini',
-    email: 'lorenzo@aureliabistro.com',
+    email: 'lorenzo@tanho.uz',
     phone: '+998 (90) 555-02-01',
     position: 'Executive Chef',
     department: 'Kitchen',
@@ -662,7 +662,7 @@ export const INITIAL_EMPLOYEES = [
   {
     id: 'emp-2',
     name: 'Camille Laurent',
-    email: 'camille@aureliabistro.com',
+    email: 'camille@tanho.uz',
     phone: '+998 (90) 555-02-02',
     position: 'General Manager',
     department: 'Management',
@@ -674,7 +674,7 @@ export const INITIAL_EMPLOYEES = [
   {
     id: 'emp-3',
     name: 'Mateo Silva',
-    email: 'mateo@aureliabistro.com',
+    email: 'mateo@tanho.uz',
     phone: '+998 (90) 555-02-03',
     position: 'Sous Chef',
     department: 'Kitchen',
@@ -686,7 +686,7 @@ export const INITIAL_EMPLOYEES = [
   {
     id: 'emp-4',
     name: 'Hannah Lindqvist',
-    email: 'hannah@aureliabistro.com',
+    email: 'hannah@tanho.uz',
     phone: '+998 (90) 555-02-04',
     position: 'Head Sommelier',
     department: 'Service',
@@ -698,7 +698,7 @@ export const INITIAL_EMPLOYEES = [
   {
     id: 'emp-5',
     name: 'Devon Carter',
-    email: 'devon@aureliabistro.com',
+    email: 'devon@tanho.uz',
     phone: '+998 (90) 555-02-05',
     position: 'Lead Floor Captain',
     department: 'Service',
@@ -710,7 +710,7 @@ export const INITIAL_EMPLOYEES = [
   {
     id: 'emp-6',
     name: 'Nadia Karim',
-    email: 'nadia@aureliabistro.com',
+    email: 'nadia@tanho.uz',
     phone: '+998 (90) 555-02-06',
     position: 'Pastry Chef',
     department: 'Kitchen',
@@ -813,15 +813,15 @@ export const INITIAL_INVENTORY = [
 ];
 
 export const INITIAL_SETTINGS = {
-  restaurantName: 'Aurelia Bistro & Kitchen',
+  restaurantName: 'Tanho Restaurant',
   tagline: 'Modern Culinary & Hospitality Suite',
   address: 'Toshkent sh., Amir Temur shoh koʻchasi 108',
   phone: '+998 (71) 200-01-99',
-  email: 'concierge@aureliabistro.com',
+  email: 'info@tanho.uz',
   currency: 'UZS',
   taxRate: 12,
   theme: 'light',
-  logoText: 'A',
+  logoText: 'T',
   openingHours: '11:00 – 23:30',
   autoApproveReservations: false,
   lowStockEmailAlerts: true,

@@ -203,7 +203,7 @@ const fromDbInventory = (r) => ({
 
 const toDbSettings = (s) => ({
   id: 'default',
-  restaurant_name: s.restaurantName || 'Aurelia Bistro & Kitchen',
+  restaurant_name: s.restaurantName || 'Tanho Restaurant',
   tagline: s.tagline || '',
   address: s.address || '',
   phone: s.phone || '',

@@ -23,12 +23,12 @@ export default function AuthLayout({
             <div className="flex items-center gap-3">
               <img
                 src={AURELIA_LOGO}
-                alt="Aurelia"
+                alt="Tanho"
                 className="w-11 h-11 rounded-2xl object-cover shadow-gold shrink-0"
               />
               <div>
                 <span className="font-display text-xl font-bold text-charcoal-900 tracking-tight block leading-none">
-                  Aurelia
+                  Tanho
                 </span>
                 <span className="text-[11px] font-semibold tracking-wider uppercase text-charcoal-500">
                   {t('auth.culinarySuite')}
@@ -60,7 +60,7 @@ export default function AuthLayout({
           <div className="relative flex-1 rounded-[1.75rem] overflow-hidden shadow-card group">
             <img
               src={heroImage}
-              alt="Aurelia executive chef and restaurant ambiance"
+              alt="Tanho executive chef and restaurant ambiance"
               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-charcoal-950/80 via-charcoal-950/25 to-charcoal-950/10" />

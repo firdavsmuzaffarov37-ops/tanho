@@ -63,12 +63,12 @@ export default function Sidebar({ mobileOpen, onClose }) {
         >
           <img
             src={AURELIA_LOGO}
-            alt="Aurelia"
+            alt="Tanho"
             className="w-11 h-11 rounded-2xl object-cover shadow-gold shrink-0"
           />
           <div>
             <span className="font-display text-lg font-bold tracking-tight text-charcoal-900 dark:text-ivory-50 block leading-none">
-              {settings.restaurantName?.split(' ')[0] || 'Aurelia'}
+              {settings.restaurantName?.split(' ')[0] || 'Tanho'}
             </span>
             <span className="text-[11px] font-medium text-charcoal-500 dark:text-ivory-300/60">
               {t('nav.restaurantSuite')}

@@ -68,7 +68,7 @@ export default function Analytics() {
 
   const handleDownloadRevenue = () => {
     exportToCSV(
-      `aurelia-${period}-revenue-report.csv`,
+      `tanho-${period}-revenue-report.csv`,
       series.map((row) => ({
         Period: row.label,
         Revenue: row.revenue,
@@ -83,7 +83,7 @@ export default function Analytics() {
 
   const handleDownloadMenuReport = () => {
     exportToCSV(
-      'aurelia-menu-performance-report.csv',
+      'tanho-menu-performance-report.csv',
       menu.map((m) => ({
         Dish: m.name,
         Category: m.category,

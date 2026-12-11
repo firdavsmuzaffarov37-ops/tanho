@@ -122,7 +122,7 @@ export default function Login() {
               type="email"
               value={form.email}
               onChange={(e) => handleChange('email', e.target.value)}
-              placeholder="admin@aureliabistro.com"
+              placeholder="admin@tanho.uz"
               className={`input-field pl-11 ${
                 errors.email ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15' : ''
               }`}

@@ -272,19 +272,19 @@ export const DEPT_TRANSLATIONS = {
 
 export const BRANCH_TRANSLATIONS = {
   'br-1': {
-    en: { name: 'Aurelia Flagship — Tashkent City', city: 'Tashkent' },
-    ru: { name: 'Aurelia Флагман — Tashkent City', city: 'Ташкент' },
-    uz: { name: 'Aurelia Markaziy — Tashkent City', city: 'Toshkent' },
+    en: { name: 'Tanho Flagship — Tashkent City', city: 'Tashkent' },
+    ru: { name: 'Tanho Флагман — Tashkent City', city: 'Ташкент' },
+    uz: { name: 'Tanho Markaziy — Tashkent City', city: 'Toshkent' },
   },
   'br-2': {
-    en: { name: 'Aurelia Garden Terrace', city: 'Tashkent' },
-    ru: { name: 'Aurelia Садовая Терраса', city: 'Ташкент' },
-    uz: { name: 'Aurelia Bogʻ Terrasasi', city: 'Toshkent' },
+    en: { name: 'Tanho Garden Terrace', city: 'Tashkent' },
+    ru: { name: 'Tanho Садовая Терраса', city: 'Ташкент' },
+    uz: { name: 'Tanho Bogʻ Terrasasi', city: 'Toshkent' },
   },
   'br-3': {
-    en: { name: 'Aurelia Samarkand Lounge', city: 'Samarkand' },
-    ru: { name: 'Aurelia Самарканд Лаунж', city: 'Самарканд' },
-    uz: { name: 'Aurelia Samarqand Lounge', city: 'Samarqand' },
+    en: { name: 'Tanho Samarkand Lounge', city: 'Samarkand' },
+    ru: { name: 'Tanho Самарканд Лаунж', city: 'Самарканд' },
+    uz: { name: 'Tanho Samarqand Lounge', city: 'Samarqand' },
   },
 };
 

@@ -31,7 +31,7 @@ export default function Settings() {
   } = useRestaurant();
 
   const [restaurantForm, setRestaurantForm] = useState({
-    restaurantName: settings.restaurantName || 'Aurelia Bistro & Kitchen',
+    restaurantName: settings.restaurantName || 'Tanho Restaurant',
     tagline: settings.tagline || '',
     address: settings.address || '',
     phone: settings.phone || '',
@@ -120,7 +120,7 @@ export default function Settings() {
           <div className="hidden sm:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-ivory-100 dark:bg-white/5">
             <img
               src={AURELIA_LOGO}
-              alt="Aurelia"
+              alt="Tanho"
               className="w-9 h-9 rounded-xl object-cover shadow-sm"
             />
             <span className="font-display font-bold text-sm">{restaurantForm.restaurantName}</span>

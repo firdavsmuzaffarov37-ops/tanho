@@ -82,11 +82,11 @@ export default function Navbar({ onOpenMobileMenu }) {
         <div className="flex lg:hidden items-center gap-2 shrink-0">
           <img
             src={AURELIA_LOGO}
-            alt="Aurelia"
+            alt="Tanho"
             className="w-9 h-9 rounded-xl object-cover shadow-sm"
           />
           <span className="font-display font-bold text-charcoal-900 dark:text-ivory-50 hidden sm:inline">
-            {settings.restaurantName?.split(' ')[0] || 'Aurelia'}
+            {settings.restaurantName?.split(' ')[0] || 'Tanho'}
           </span>
         </div>
 

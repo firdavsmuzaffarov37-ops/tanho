@@ -102,7 +102,7 @@ export const TRANSLATIONS = {
     },
     auth: {
       culinarySuite: 'Culinary Suite',
-      footer: '© 2026 Aurelia Bistro & Hospitality Management. Crafted for fine dining teams.',
+      footer: '© 2026 Tanho Restaurant & Hospitality Management. Crafted for fine dining teams.',
       newReservation: 'New Reservation',
       kitchenPassLive: 'Kitchen Pass Live',
       onTime: 'On Time',
@@ -539,7 +539,7 @@ export const TRANSLATIONS = {
     },
     auth: {
       culinarySuite: 'Кулинарная платформа',
-      footer: '© 2026 Aurelia Bistro. Платформа управления рестораном.',
+      footer: '© 2026 Tanho Restaurant. Платформа управления рестораном.',
       newReservation: 'Новая бронь',
       kitchenPassLive: 'Кухня онлайн',
       onTime: 'Вовремя',
@@ -976,7 +976,7 @@ export const TRANSLATIONS = {
     },
     auth: {
       culinarySuite: 'Restoran platformasi',
-      footer: '© 2026 Aurelia Bistro. Zamonaviy restoran boshqaruv tizimi.',
+      footer: '© 2026 Tanho Restaurant. Zamonaviy restoran boshqaruv tizimi.',
       newReservation: 'Yangi bron',
       kitchenPassLive: 'Oshxona jonli',
       onTime: 'Oʻz vaqtida',
