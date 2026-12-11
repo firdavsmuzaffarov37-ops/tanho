@@ -15,9 +15,27 @@ export const DEMO_ADMIN_CREDENTIALS = {
   password: 'Admin@123',
 };
 
+export const ADMIN_EMAILS = ['admin@aureliabistro.com', 'admin@tanho.uz'];
+
+const isAdminUser = (u) => {
+  if (!u) return false;
+  const role = String(u.role || '').toLowerCase();
+  const email = String(u.email || '').toLowerCase();
+  return role === 'executive admin' || role === 'admin' || ADMIN_EMAILS.includes(email);
+};
 const DEFAULT_DEMO_USERS = [
   {
     id: 'usr-admin-1',
+    fullName: 'Tanho Admin',
+    email: 'admin@tanho.uz',
+    phone: '+998 (71) 200-01-99',
+    password: DEMO_ADMIN_CREDENTIALS.password,
+    role: 'Executive Admin',
+    avatar: AVATAR_IMAGES[0],
+    createdAt: '2026-01-01T09:00:00Z',
+  },
+  {
+    id: 'usr-admin-2',
     fullName: 'Alexandra Sterling',
     email: DEMO_ADMIN_CREDENTIALS.email,
     phone: '+998 (71) 200-01-99',
@@ -36,7 +54,9 @@ const mapSupabaseUser = (sbUser) => {
     fullName: meta.full_name || meta.name || sbUser.email?.split('@')[0] || 'Admin',
     email: sbUser.email || '',
     phone: meta.phone || sbUser.phone || '',
-    role: meta.role || 'Restaurant Manager',
+    role:
+      meta.role ||
+      (ADMIN_EMAILS.includes((sbUser.email || '').toLowerCase()) ? 'Executive Admin' : 'Customer'),
     avatar: meta.avatar_url || AVATAR_IMAGES[0],
     createdAt: sbUser.created_at || new Date().toISOString(),
     provider: 'supabase',
@@ -161,7 +181,7 @@ export function AuthProvider({ children }) {
           data: {
             full_name: fullName.trim(),
             phone: phone.trim(),
-            role: 'Restaurant Manager',
+            role: ADMIN_EMAILS.includes(normalizedEmail) ? 'Executive Admin' : 'Customer',
             avatar_url: avatar,
           },
         },
@@ -199,7 +219,7 @@ export function AuthProvider({ children }) {
       email: normalizedEmail,
       phone: phone.trim(),
       password,
-      role: 'Restaurant Manager',
+      role: ADMIN_EMAILS.includes(normalizedEmail) ? 'Executive Admin' : 'Customer',
       avatar,
       createdAt: new Date().toISOString(),
       provider: 'local',
@@ -219,17 +239,14 @@ export function AuthProvider({ children }) {
           redirectTo: `${window.location.origin}/admin/dashboard`,
         },
       });
-      if (!error) {
-        setAuthLoading(false);
-        return null;
+      setAuthLoading(false);
+      if (error) {
+        throw new Error('Google orqali kirish hali Supabase sozlamalarida yoqilmagan.');
       }
+      return null;
     }
-    // Fallback demo sign-in if Google OAuth provider isn't enabled in Supabase yet
-    await new Promise((resolve) => setTimeout(resolve, 350));
-    const admin = users[0] || DEFAULT_DEMO_USERS[0];
     setAuthLoading(false);
-    persistSession({ ...admin, provider: 'local' }, true);
-    return admin;
+    throw new Error('Faqat admin email va parol orqali kirish mumkin.');
   };
 
   const updateProfile = async ({ fullName, email, phone, avatar }) => {
@@ -292,6 +309,7 @@ export function AuthProvider({ children }) {
       value={{
         user,
         isAuthenticated: Boolean(user),
+        isAdmin: isAdminUser(user),
         authLoading,
         login,
         register,

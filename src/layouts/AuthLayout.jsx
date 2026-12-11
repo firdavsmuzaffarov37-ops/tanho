@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { CalendarCheck, Star, Utensils } from 'lucide-react';
 import { AUTH_IMAGES, AVATAR_IMAGES } from '../assets/images';
 import { AURELIA_LOGO } from '../assets/logo';
@@ -20,7 +21,7 @@ export default function AuthLayout({
         <div className="lg:col-span-6 p-7 sm:p-10 lg:p-12 flex flex-col justify-between bg-white relative">
           {/* Brand Logo */}
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
+            <Link to="/" className="flex items-center gap-3 hover:opacity-90 transition-opacity">
               <img
                 src={AURELIA_LOGO}
                 alt="Tanho"
@@ -34,7 +35,7 @@ export default function AuthLayout({
                   {t('auth.culinarySuite')}
                 </span>
               </div>
-            </div>
+            </Link>
 
             <LanguageSwitcher />
           </div>

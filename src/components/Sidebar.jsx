@@ -4,6 +4,7 @@ import {
   BarChart3,
   Boxes,
   CalendarCheck,
+  ExternalLink,
   FolderKanban,
   LayoutDashboard,
   LogOut,
@@ -20,6 +21,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useRestaurant } from '../context/RestaurantContext';
+import { SITE_TRANSLATIONS } from '../utils/siteTranslations';
 import { AURELIA_LOGO } from '../assets/logo';
 
 const NAV_ITEMS = [
@@ -38,9 +40,10 @@ const NAV_ITEMS = [
 
 export default function Sidebar({ mobileOpen, onClose }) {
   const { logout } = useAuth();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const { orders, reservations, inventory, settings } = useRestaurant();
   const navigate = useNavigate();
+  const st = SITE_TRANSLATIONS[language] || SITE_TRANSLATIONS.uz;
 
   const pendingOrdersCount = orders.filter(
     (o) => o.status === 'Pending' || o.status === 'Preparing'
@@ -168,6 +171,18 @@ export default function Sidebar({ mobileOpen, onClose }) {
             {t('nav.addMenuItem')}
           </button>
         </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            navigate('/');
+            onClose?.();
+          }}
+          className="w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-semibold text-charcoal-700 dark:text-ivory-200 hover:bg-ivory-100 dark:hover:bg-white/5 transition-colors"
+        >
+          <ExternalLink className="w-[18px] h-[18px] text-lavender-600 dark:text-lavender-300" />
+          <span>{st.nav.viewWebsite}</span>
+        </button>
 
         <button
           type="button"

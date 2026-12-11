@@ -8,6 +8,7 @@ import AdminLayout from './layouts/AdminLayout';
 
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
+import Home from './pages/public/Home';
 
 import Dashboard from './pages/admin/Dashboard';
 import Orders from './pages/admin/Orders';
@@ -22,9 +23,9 @@ import Analytics from './pages/admin/Analytics';
 import Settings from './pages/admin/Settings';
 
 function PublicOnlyRoute({ children }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isAdmin } = useAuth();
   if (isAuthenticated) {
-    return <Navigate to="/admin/dashboard" replace />;
+    return <Navigate to={isAdmin ? '/admin/dashboard' : '/'} replace />;
   }
   return children;
 }
@@ -36,6 +37,9 @@ export default function App() {
         <AuthProvider>
           <RestaurantProvider>
             <Routes>
+              {/* Public Restaurant Website */}
+              <Route path="/" element={<Home />} />
+
               {/* Auth Routes */}
               <Route
                 path="/login"
@@ -78,8 +82,7 @@ export default function App() {
               </Route>
 
               {/* Fallback Redirect */}
-              <Route path="/" element={<Navigate to="/login" replace />} />
-              <Route path="*" element={<Navigate to="/login" replace />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </RestaurantProvider>
         </AuthProvider>
