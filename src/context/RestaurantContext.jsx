@@ -13,11 +13,17 @@ const RestaurantContext = createContext(null);
 
 export function RestaurantProvider({ children }) {
   const [data, setData] = useState(() => {
+    const fresh = getInitialRestaurantData();
     const stored = getStoredItem(STORAGE_KEYS.DATA, null);
     if (stored && stored.menu && stored.orders && stored.tables) {
-      return { ...getInitialRestaurantData(), ...stored };
+      const mergedMenu = [...stored.menu];
+      fresh.menu.forEach((seedItem) => {
+        if (!mergedMenu.some((m) => m.id === seedItem.id)) {
+          mergedMenu.push(seedItem);
+        }
+      });
+      return { ...fresh, ...stored, menu: mergedMenu };
     }
-    const fresh = getInitialRestaurantData();
     setStoredItem(STORAGE_KEYS.DATA, fresh);
     return fresh;
   });

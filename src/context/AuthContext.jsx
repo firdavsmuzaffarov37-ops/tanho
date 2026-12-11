@@ -11,11 +11,11 @@ import {
 const AuthContext = createContext(null);
 
 export const DEMO_ADMIN_CREDENTIALS = {
-  email: 'admin@aureliabistro.com',
-  password: 'Admin@123',
+  email: 'admin@gmail.com',
+  password: 'admin123',
 };
 
-export const ADMIN_EMAILS = ['admin@aureliabistro.com', 'admin@tanho.uz'];
+export const ADMIN_EMAILS = ['admin@gmail.com', 'admin@tanho.uz', 'admin@aureliabistro.com'];
 
 const isAdminUser = (u) => {
   if (!u) return false;
@@ -25,11 +25,21 @@ const isAdminUser = (u) => {
 };
 const DEFAULT_DEMO_USERS = [
   {
+    id: 'usr-admin-0',
+    fullName: 'Tanho Admin',
+    email: 'admin@gmail.com',
+    phone: '+998 (71) 200-01-99',
+    password: 'admin123',
+    role: 'Executive Admin',
+    avatar: AVATAR_IMAGES[0],
+    createdAt: '2026-01-01T09:00:00Z',
+  },
+  {
     id: 'usr-admin-1',
     fullName: 'Tanho Admin',
     email: 'admin@tanho.uz',
     phone: '+998 (71) 200-01-99',
-    password: DEMO_ADMIN_CREDENTIALS.password,
+    password: 'Admin@123',
     role: 'Executive Admin',
     avatar: AVATAR_IMAGES[0],
     createdAt: '2026-01-01T09:00:00Z',
@@ -37,9 +47,9 @@ const DEFAULT_DEMO_USERS = [
   {
     id: 'usr-admin-2',
     fullName: 'Alexandra Sterling',
-    email: DEMO_ADMIN_CREDENTIALS.email,
+    email: 'admin@aureliabistro.com',
     phone: '+998 (71) 200-01-99',
-    password: DEMO_ADMIN_CREDENTIALS.password,
+    password: 'Admin@123',
     role: 'Executive Admin',
     avatar: AVATAR_IMAGES[0],
     createdAt: '2026-01-01T09:00:00Z',
@@ -66,7 +76,16 @@ const mapSupabaseUser = (sbUser) => {
 export function AuthProvider({ children }) {
   const [users, setUsers] = useState(() => {
     const saved = getStoredItem(STORAGE_KEYS.USERS, null);
-    if (saved && Array.isArray(saved) && saved.length > 0) return saved;
+    if (saved && Array.isArray(saved) && saved.length > 0) {
+      const merged = [...saved];
+      DEFAULT_DEMO_USERS.forEach((defUser) => {
+        if (!merged.some((u) => u.email.toLowerCase() === defUser.email.toLowerCase())) {
+          merged.unshift(defUser);
+        }
+      });
+      setStoredItem(STORAGE_KEYS.USERS, merged);
+      return merged;
+    }
     setStoredItem(STORAGE_KEYS.USERS, DEFAULT_DEMO_USERS);
     return DEFAULT_DEMO_USERS;
   });

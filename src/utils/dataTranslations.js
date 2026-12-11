@@ -233,6 +233,90 @@ export const DISH_TRANSLATIONS = {
       description: 'Marinadlangan mol goʻshti shashliklari, mangalda pomidor, piyoz, issiq non va qatiqli sous.',
     },
   },
+  'menu-15': {
+    en: {
+      name: 'Classic Fresh Mint Mojito',
+      description: 'Crushed garden mint, fresh lime juice, cane sugar, sparkling soda, and crushed ice.',
+    },
+    ru: {
+      name: 'Классический мятный Мохито',
+      description: 'Свежая садовая мята, сок лайма, тростниковый сахар, содовая и колотый лед.',
+    },
+    uz: {
+      name: 'Klassik yalpizli Moxito',
+      description: 'Yangi yalpiz barglari, laym sharbati, gazlangan suv va maydalangan muz bilan salqin ichimlik.',
+    },
+  },
+  'menu-16': {
+    en: {
+      name: 'Mango Passionfruit Lemonade',
+      description: 'Ripe tropical mango puree, tangy passionfruit, fresh lemon, and chilled sparkling water.',
+    },
+    ru: {
+      name: 'Лимонад Манго-Маракуйя',
+      description: 'Пюре спелого манго, ароматная маракуйя, свежий лимон и охлажденная газированная вода.',
+    },
+    uz: {
+      name: 'Mango va Marakuyyali Limonad',
+      description: 'Pishgan tropik mango pyuresi, marakuyya, yangi limon va muzdek gazlangan suv.',
+    },
+  },
+  'menu-17': {
+    en: {
+      name: 'Pomegranate & Berry Iced Tea',
+      description: 'Cold-steeped hibiscus tea infused with fresh pomegranate juice, raspberries, and mint.',
+    },
+    ru: {
+      name: 'Холодный чай Гранат-Малина',
+      description: 'Освежающий чай каркаде со свежим гранатовым соком, малиной и листьями мяты.',
+    },
+    uz: {
+      name: 'Anor va Malinali Muzli Choy',
+      description: 'Tabiiy anor sharbati, malina va yalpiz qoʻshib tayyorlangan salqin mevali choy.',
+    },
+  },
+  'menu-18': {
+    en: {
+      name: 'Salted Caramel Cappuccino',
+      description: 'Double-shot Arabica espresso topped with silky microfoam and house-made salted caramel.',
+    },
+    ru: {
+      name: 'Капучино с соленой карамелью',
+      description: 'Двойной эспрессо из 100% арабики, нежная молочная пенка и домашняя соленая карамель.',
+    },
+    uz: {
+      name: 'Karamelli Kapuchino',
+      description: '100% Arabika espressosi, mayin sut koʻpigi va uy sharoitida tayyorlangan shoʻr karamel.',
+    },
+  },
+  'menu-19': {
+    en: {
+      name: 'Fresh Strawberry Cream Milkshake',
+      description: 'Blended garden strawberries, Madagascar vanilla gelato, cold milk, and whipped cream.',
+    },
+    ru: {
+      name: 'Клубничный милкшейк',
+      description: 'Свежая клубника, сливочное ванильное мороженое, молоко и воздушные сливки.',
+    },
+    uz: {
+      name: 'Qulupnayli Milkshake',
+      description: 'Yangi qulupnay, vanilli muzqaymoq, muzdek sut va mayin qaymoq bilan.',
+    },
+  },
+  'menu-20': {
+    en: {
+      name: 'Imperial Green Tea Pot (Lemon & Honey)',
+      description: 'Aromatic whole-leaf green tea brewed in a glass teapot, served with fresh lemon and wildflower honey.',
+    },
+    ru: {
+      name: 'Чайник зеленого чая с лимоном и медом',
+      description: 'Ароматный листовой зеленый чай в чайнике, подается со свежим лимоном и цветочным медом.',
+    },
+    uz: {
+      name: 'Koʻk choy (Limon va asal bilan)',
+      description: 'Choynakda damlangan xushboʻy koʻk choy, yangi limon va tabiiy asal bilan tortiladi.',
+    },
+  },
 };
 
 export const ZONE_TRANSLATIONS = {
