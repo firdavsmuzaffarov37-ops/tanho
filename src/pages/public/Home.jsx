@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Clock,
   Flame,
+  LogOut,
   MapPin,
   Menu as MenuIcon,
   Minus,
@@ -74,7 +75,7 @@ const REVIEWS = [
 
 export default function Home() {
   const navigate = useNavigate();
-  const { isAuthenticated, isAdmin } = useAuth();
+  const { isAuthenticated, isAdmin, logout } = useAuth();
   const {
     language,
     t,
@@ -116,6 +117,18 @@ export default function Home() {
       return { name: '', phone: '', address: '' };
     }
   });
+
+  const handleSiteLogout = async () => {
+    try {
+      localStorage.removeItem('tanho_guest_profile_v1');
+    } catch {
+      // ignore
+    }
+    setGuestProfile({ name: '', phone: '', address: '' });
+    await logout();
+    setSettingsOpen(false);
+    navigate('/login');
+  };
 
   const handleSaveGuestSettings = (e) => {
     e.preventDefault();
@@ -1150,17 +1163,28 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-ivory-200 dark:border-white/10">
             <button
               type="button"
-              onClick={() => setSettingsOpen(false)}
-              className="btn-secondary text-sm"
+              onClick={handleSiteLogout}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 border border-rose-200/80 dark:border-rose-500/20 transition-colors"
             >
-              {t('common.cancel')}
+              <LogOut className="w-4 h-4" />
+              {t('nav.logout')}
             </button>
-            <button type="submit" className="btn-gold text-sm">
-              {st.settingsModal.saveBtn}
-            </button>
+
+            <div className="flex items-center gap-2.5 ml-auto">
+              <button
+                type="button"
+                onClick={() => setSettingsOpen(false)}
+                className="btn-secondary text-sm"
+              >
+                {t('common.cancel')}
+              </button>
+              <button type="submit" className="btn-gold text-sm">
+                {st.settingsModal.saveBtn}
+              </button>
+            </div>
           </div>
         </form>
       </Modal>

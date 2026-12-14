@@ -15,7 +15,7 @@ export const DEMO_ADMIN_CREDENTIALS = {
   password: 'admin123',
 };
 
-export const ADMIN_EMAILS = ['admin@gmail.com', 'admin@tanho.uz', 'admin@aureliabistro.com'];
+export const ADMIN_EMAILS = ['admin@gmail.com'];
 
 const isAdminUser = (u) => {
   if (!u) return false;
@@ -147,43 +147,66 @@ export function AuthProvider({ children }) {
 
   const login = async ({ email, password, remember = true }) => {
     setAuthLoading(true);
-    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+    const cleanPassword = String(password || '').trim();
 
-    // 1. Try real Supabase Auth first
-    if (isSupabaseConfigured && supabase) {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: normalizedEmail,
-        password,
-      });
-
-      if (!error && data?.user) {
-        const mapped = mapSupabaseUser(data.user);
+    // 1. Admin account check: admin@gmail.com / admin123 -> Admin Panel
+    if (normalizedEmail === DEMO_ADMIN_CREDENTIALS.email) {
+      if (cleanPassword === DEMO_ADMIN_CREDENTIALS.password) {
+        const adminAccount = {
+          ...DEFAULT_DEMO_USERS[0],
+          role: 'Executive Admin',
+          provider: 'local',
+        };
         setAuthLoading(false);
-        persistSession(mapped, remember);
-        return mapped;
+        persistSession(adminAccount, remember);
+        return { ...adminAccount, isAdmin: true };
       }
+      setAuthLoading(false);
+      throw new Error('Admin paroli notoʻgʻri. Qaytadan tekshirib koʻring.');
+    }
 
-      // If email exists in Supabase but needs confirmation, show exact error
-      if (error && /email not confirmed/i.test(error.message)) {
-        setAuthLoading(false);
-        throw new Error(
-          'Emailingiz hali tasdiqlanmagan. Pochtangizdagi tasdiqlash havolasini bosing yoki Supabase Auth sozlamasida "Confirm email" ni oʻchirib qoʻying.'
-        );
+    // 2. Non-admin account: try Supabase Auth first, then enter Restaurant site as Customer
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: normalizedEmail,
+          password: cleanPassword,
+        });
+        if (!error && data?.user) {
+          const mapped = { ...mapSupabaseUser(data.user), role: 'Customer' };
+          setAuthLoading(false);
+          persistSession(mapped, remember);
+          return { ...mapped, isAdmin: false };
+        }
+      } catch {
+        // fallback below
       }
     }
 
-    // 2. Fallback to local demo users (including default admin@aureliabistro.com)
-    const matched = users.find(
-      (u) => u.email.toLowerCase() === normalizedEmail && u.password === password
-    );
-    setAuthLoading(false);
-
-    if (!matched) {
+    // 3. Local customer session -> redirects to Restaurant site (/)
+    const existingLocal = users.find((u) => u.email.toLowerCase() === normalizedEmail);
+    if (existingLocal && existingLocal.password !== cleanPassword) {
+      setAuthLoading(false);
       throw new Error('Email yoki parol notoʻgʻri. Qaytadan tekshirib koʻring.');
     }
 
-    persistSession({ ...matched, provider: 'local' }, remember);
-    return matched;
+    const customerAccount = existingLocal
+      ? { ...existingLocal, role: 'Customer', provider: 'local' }
+      : {
+          id: `cust-${Date.now()}`,
+          fullName: normalizedEmail.split('@')[0] || 'Mehmon',
+          email: normalizedEmail,
+          phone: '',
+          role: 'Customer',
+          avatar: AVATAR_IMAGES[Math.floor(Math.random() * AVATAR_IMAGES.length)],
+          createdAt: new Date().toISOString(),
+          provider: 'local',
+        };
+
+    setAuthLoading(false);
+    persistSession(customerAccount, remember);
+    return { ...customerAccount, isAdmin: false };
   };
 
   const register = async ({ fullName, email, phone, password }) => {

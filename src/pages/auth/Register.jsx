@@ -62,8 +62,8 @@ export default function Register() {
       return;
     }
     try {
-      await register(form);
-      navigate('/admin/dashboard');
+      const createdUser = await register(form);
+      navigate(createdUser?.isAdmin ? '/admin/dashboard' : '/', { replace: true });
     } catch (err) {
       setServerError(err.message);
     }

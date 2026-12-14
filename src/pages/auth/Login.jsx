@@ -67,8 +67,8 @@ export default function Login() {
       return;
     }
     try {
-      await login(form);
-      navigate('/admin/dashboard');
+      const loggedUser = await login(form);
+      navigate(loggedUser?.isAdmin ? '/admin/dashboard' : '/', { replace: true });
     } catch (err) {
       setServerError(err.message);
     }
