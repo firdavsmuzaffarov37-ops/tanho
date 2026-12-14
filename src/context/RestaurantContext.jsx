@@ -402,9 +402,32 @@ export function RestaurantProvider({ children }) {
       guests: Number(res.guests),
       status: res.status || (data.settings.autoApproveReservations ? 'Approved' : 'Pending'),
     };
-    setData((prev) => ({ ...prev, reservations: [newRes, ...prev.reservations] }));
+    const newNotification = {
+      id: `notif-${Date.now()}`,
+      title: `Yangi stol broni ${newRes.id}`,
+      message: `${newRes.customerName} · ${newRes.tableNumber} (${newRes.guests} kishi) · ${newRes.date} ${newRes.time}`,
+      time: 'Hozirgina',
+      read: false,
+      type: 'reservation',
+    };
+
+    let updatedTable = null;
+    setData((prev) => ({
+      ...prev,
+      reservations: [newRes, ...prev.reservations],
+      notifications: [newNotification, ...prev.notifications],
+      tables: prev.tables.map((tb) => {
+        if (tb.number !== newRes.tableNumber) return tb;
+        updatedTable = { ...tb, status: 'Reserved', currentOrder: newRes.id };
+        return updatedTable;
+      }),
+    }));
+
     dbSync.upsertReservation(newRes);
-    showToast(`Bron ${newRes.id} yaratildi`);
+    dbSync.upsertNotification(newNotification);
+    if (updatedTable) dbSync.upsertTable(updatedTable);
+    showToast(`Bron ${newRes.id} qabul qilindi`);
+    return newRes;
   };
 
   const updateReservation = (id, updates) => {

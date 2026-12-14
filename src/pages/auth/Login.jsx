@@ -53,6 +53,8 @@ export default function Login() {
   const [serverError, setServerError] = useState('');
   const [resetMessage, setResetMessage] = useState('');
 
+  const isFormFilled = form.email.trim().length > 0 && form.password.trim().length > 0;
+
   const handleChange = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: '' }));
@@ -143,7 +145,7 @@ export default function Login() {
               type={showPassword ? 'text' : 'password'}
               value={form.password}
               onChange={(e) => handleChange('password', e.target.value)}
-              placeholder="Enter your password"
+              placeholder={t('auth.passwordPlaceholder')}
               className={`input-field pl-11 pr-11 ${
                 errors.password ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15' : ''
               }`}
@@ -180,11 +182,15 @@ export default function Login() {
           </button>
         </div>
 
-        {/* Yellow Sign In Button */}
+        {/* Sign In Button: light/muted until both email & password are typed, then bright yellow */}
         <button
           type="submit"
-          disabled={authLoading}
-          className="btn-gold w-full py-3.5 text-sm font-bold mt-2"
+          disabled={!isFormFilled || authLoading}
+          className={`w-full py-3.5 text-sm font-bold mt-2 inline-flex items-center justify-center gap-2 rounded-2xl transition-all duration-200 ${
+            isFormFilled
+              ? 'bg-gold-400 hover:bg-gold-500 active:scale-[0.99] text-charcoal-950 shadow-gold cursor-pointer'
+              : 'bg-ivory-200/90 text-charcoal-400 border border-ivory-300/80 shadow-none cursor-not-allowed'
+          }`}
         >
           {authLoading ? (
             <>
