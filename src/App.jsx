@@ -24,8 +24,8 @@ import Settings from './pages/admin/Settings';
 
 function PublicOnlyRoute({ children }) {
   const { isAuthenticated, isAdmin } = useAuth();
-  if (isAuthenticated) {
-    return <Navigate to={isAdmin ? '/admin/dashboard' : '/'} replace />;
+  if (isAuthenticated && isAdmin) {
+    return <Navigate to="/admin/dashboard" replace />;
   }
   return children;
 }

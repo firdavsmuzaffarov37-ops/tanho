@@ -146,10 +146,12 @@ export default function Home() {
     setSettingsOpen(false);
   };
 
-  // Hidden keyboard shortcut for admin: Ctrl + Shift + A (or Cmd + Shift + A)
+  // Hidden admin access: Ctrl+Alt+A, Ctrl+Shift+A, or 5 quick clicks on Tanho logo
+  const [logoClicks, setLogoClicks] = useState(0);
+
   useEffect(() => {
     const handleAdminShortcut = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'KeyA') {
+      if ((e.ctrlKey || e.metaKey) && (e.altKey || e.shiftKey) && e.code === 'KeyA') {
         e.preventDefault();
         navigate(isAuthenticated && isAdmin ? '/admin/dashboard' : '/login');
       }
@@ -157,6 +159,17 @@ export default function Home() {
     window.addEventListener('keydown', handleAdminShortcut);
     return () => window.removeEventListener('keydown', handleAdminShortcut);
   }, [navigate, isAuthenticated, isAdmin]);
+
+  useEffect(() => {
+    if (logoClicks === 0) return undefined;
+    if (logoClicks >= 5) {
+      setLogoClicks(0);
+      navigate(isAuthenticated && isAdmin ? '/admin/dashboard' : '/login');
+      return undefined;
+    }
+    const timer = setTimeout(() => setLogoClicks(0), 2000);
+    return () => clearTimeout(timer);
+  }, [logoClicks, navigate, isAuthenticated, isAdmin]);
 
   const availableTables = useMemo(
     () => tables.filter((tb) => tb.status === 'Available'),
@@ -249,8 +262,12 @@ export default function Home() {
       {/* Sticky Luxury Website Navbar */}
       <header className="sticky top-0 z-40 bg-white/90 dark:bg-[#191715]/90 backdrop-blur-md border-b border-ivory-300/80 dark:border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-          {/* Brand Logo */}
-          <a href="#home" className="flex items-center gap-3 shrink-0">
+          {/* Brand Logo (5 quick clicks opens hidden admin login) */}
+          <a
+            href="#home"
+            onClick={() => setLogoClicks((c) => c + 1)}
+            className="flex items-center gap-3 shrink-0 select-none"
+          >
             <img
               src={AURELIA_LOGO}
               alt="Tanho"

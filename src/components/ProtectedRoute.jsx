@@ -6,12 +6,8 @@ export default function ProtectedRoute({ children }) {
   const { isAuthenticated, isAdmin } = useAuth();
   const location = useLocation();
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated || !isAdmin) {
     return <Navigate to="/login" state={{ from: location }} replace />;
-  }
-
-  if (!isAdmin) {
-    return <Navigate to="/" replace />;
   }
 
   return children;
