@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { AVATAR_IMAGES, FOOD_IMAGES } from '../assets/images';
-import { isSupabaseConfigured } from '../lib/supabase';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { dbSync, fetchAllFromSupabase, seedAllToSupabase } from '../lib/supabaseDb';
 import {
   getInitialRestaurantData,
@@ -62,12 +62,12 @@ export function RestaurantProvider({ children }) {
   }, []);
 
   // Hydrate from Supabase PostgreSQL on mount
-  const refreshFromSupabase = useCallback(async () => {
+  const refreshFromSupabase = useCallback(async (silent = false) => {
     if (!isSupabaseConfigured) {
       setSupabaseStatus('unconfigured');
       return;
     }
-    setSupabaseStatus('connecting');
+    if (!silent) setSupabaseStatus('connecting');
     const result = await fetchAllFromSupabase();
 
     if (result.status === 'connected' && result.data) {
@@ -113,6 +113,65 @@ export function RestaurantProvider({ children }) {
 
   useEffect(() => {
     refreshFromSupabase();
+  }, [refreshFromSupabase]);
+
+  // Instant cross-tab sync (when Customer orders in Tab A and Admin is open in Tab B)
+  useEffect(() => {
+    const handleStorageChange = (e) => {
+      if (e.key === STORAGE_KEYS.DATA && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          if (parsed && parsed.orders) {
+            setData((prev) => ({ ...prev, ...parsed }));
+          }
+        } catch {
+          // ignore
+        }
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
+
+  // Live Supabase Realtime sync + background polling for orders & reservations from other devices
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return undefined;
+
+    const channel = supabase
+      .channel('tanho-live-orders-sync')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'orders' },
+        () => {
+          refreshFromSupabase(true);
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'reservations' },
+        () => {
+          refreshFromSupabase(true);
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'menu_items' },
+        () => {
+          refreshFromSupabase(true);
+        }
+      )
+      .subscribe();
+
+    const interval = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        refreshFromSupabase(true);
+      }
+    }, 10000);
+
+    return () => {
+      clearInterval(interval);
+      supabase.removeChannel(channel);
+    };
   }, [refreshFromSupabase]);
 
   const syncLocalToSupabase = async () => {
@@ -211,7 +270,7 @@ export function RestaurantProvider({ children }) {
 
   // --- ORDERS CRUD ---
   const addOrder = (orderInput) => {
-    const nextNum = 2416 + data.orders.length;
+    const uniqueSuffix = String(Date.now()).slice(-5);
     const total = (orderInput.items || []).reduce(
       (sum, item) => sum + Number(item.price) * Number(item.qty),
       0
@@ -220,7 +279,7 @@ export function RestaurantProvider({ children }) {
       (c) => c.name.toLowerCase() === String(orderInput.customerName || '').toLowerCase()
     );
     const newOrder = {
-      id: `ORD-${nextNum}`,
+      id: `ORD-${uniqueSuffix}`,
       customerId: matchedCustomer?.id || `cust-${Date.now()}`,
       customerName: orderInput.customerName,
       customerAvatar: matchedCustomer?.avatar || AVATAR_IMAGES[0],
@@ -336,10 +395,10 @@ export function RestaurantProvider({ children }) {
 
   // --- RESERVATIONS CRUD ---
   const addReservation = (res) => {
-    const nextNum = 306 + data.reservations.length;
+    const uniqueSuffix = String(Date.now()).slice(-5);
     const newRes = {
       ...res,
-      id: `RES-${nextNum}`,
+      id: `RES-${uniqueSuffix}`,
       guests: Number(res.guests),
       status: res.status || (data.settings.autoApproveReservations ? 'Approved' : 'Pending'),
     };
