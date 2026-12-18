@@ -209,8 +209,8 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* 6 KPI Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6 gap-4">
+      {/* 6 KPI Stat Cards (2 balanced rows of 3 spacious cards for UZS figures) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
         <StatCard
           title={t('dashboard.totalRevenue')}
           value={formatPrice(metrics.totalRevenue, currency)}
