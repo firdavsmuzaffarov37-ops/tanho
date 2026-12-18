@@ -111,20 +111,30 @@ export default function Login() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+      <form onSubmit={handleSubmit} className="space-y-4" autoComplete="off" noValidate>
         {/* Email */}
         <div>
-          <label className="label-text" htmlFor="login-email">
+          <label className="label-text" htmlFor="user-contact-field">
             {t('auth.emailLabel')}
           </label>
           <div className="relative">
             <Mail className="w-4 h-4 text-charcoal-400 absolute left-4 top-1/2 -translate-y-1/2" />
             <input
-              id="login-email"
-              type="email"
+              id="user-contact-field"
+              name="tanho_contact_no_autofill"
+              type="text"
+              inputMode="email"
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck="false"
+              data-lpignore="true"
+              data-form-type="other"
+              readOnly
+              onFocus={(e) => e.currentTarget.removeAttribute('readonly')}
               value={form.email}
               onChange={(e) => handleChange('email', e.target.value)}
-              placeholder="admin@gmail.com"
+              placeholder="email@example.com"
               className={`input-field pl-11 ${
                 errors.email ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15' : ''
               }`}
@@ -135,14 +145,20 @@ export default function Login() {
 
         {/* Password */}
         <div>
-          <label className="label-text" htmlFor="login-password">
+          <label className="label-text" htmlFor="user-secret-field">
             {t('auth.passwordLabel')}
           </label>
           <div className="relative">
             <Lock className="w-4 h-4 text-charcoal-400 absolute left-4 top-1/2 -translate-y-1/2" />
             <input
-              id="login-password"
+              id="user-secret-field"
+              name="tanho_secret_no_autofill"
               type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              data-lpignore="true"
+              data-form-type="other"
+              readOnly
+              onFocus={(e) => e.currentTarget.removeAttribute('readonly')}
               value={form.password}
               onChange={(e) => handleChange('password', e.target.value)}
               placeholder={t('auth.passwordPlaceholder')}

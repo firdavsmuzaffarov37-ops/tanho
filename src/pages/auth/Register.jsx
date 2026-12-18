@@ -91,7 +91,7 @@ export default function Register() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
+      <form onSubmit={handleSubmit} className="space-y-3.5" autoComplete="off" noValidate>
         {/* Full Name */}
         <div>
           <label className="label-text" htmlFor="reg-name">
